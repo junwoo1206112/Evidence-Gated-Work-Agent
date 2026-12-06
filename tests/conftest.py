@@ -20,6 +20,7 @@ CONFLICT_REQUEST = "물품 계약보증금 비율 기준을 확인해줘"
 MISSING_URL_REQUEST = "무효 URL 테스트 조항"
 RETRY_REQUEST = "시설공사 지연배상금 산정 기준과 계약업무 처리 절차를 확인해 알림을 준비해줘"
 CORPUS_PATH = ROOT / "data" / "public_corpus" / "documents.json"
+TEST_CONFLICT_KEY = "test-only-key-not-for-production-0123456789"
 
 
 @pytest.fixture
@@ -28,6 +29,7 @@ def settings(tmp_path: Path) -> Settings:
         db_path=tmp_path / "test.db",
         corpus_path=CORPUS_PATH,
         rate_limit_per_minute=0,
+        conflict_anchor_key=TEST_CONFLICT_KEY,
     )
 
 
@@ -56,6 +58,17 @@ def approve(client: TestClient, run_id: str, decision: str = "approve", reason: 
         f"/api/runs/{run_id}/approval",
         json={"decision": decision, "reason": reason},
     )
+
+
+def review_all_clear(client: TestClient, run_id: str):
+    """Test-only explicit simulated review; never used by the application."""
+    detail = client.get(f"/api/runs/{run_id}").json()
+    items = [{"document_id": doc_id, "status": "clear", "reason": "테스트 문서 원문 확인"}
+             for doc_id in detail["conflict_scope"]["required_document_ids"]]
+    response = client.post(f"/api/runs/{run_id}/conflict-review", json={"items": items})
+    assert response.status_code == 200, response.text
+    assert response.json()["conflict_scope"]["status"] == "REVIEWED"
+    return response
 
 
 def execute(client: TestClient, run_id: str, key: str = "test-key-0001"):

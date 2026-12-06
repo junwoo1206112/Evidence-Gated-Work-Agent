@@ -1,0 +1,29 @@
+{
+  "date_utc": "2026-12-06T09:45:59.079904+00:00",
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "fixture_sha256": "d66add023d4a9d313b1737a4c4c9428e3ffa20341db58900106be738a74371dd",
+  "case_count": 2,
+  "timeout_seconds": 30,
+  "cases": [
+    {
+      "id": "numeric",
+      "seconds": 10.89,
+      "decision": "ACCEPTED",
+      "reason": null,
+      "provider": "local_openai_compatible",
+      "input_sha256": "cf4a5dd05588396bc11192898c1efc8765fce005e6a6e6052ca2db1f84322a81",
+      "output_sha256": "095c6d5611c0b3364f9fafe79c514eb662b76ba86172f5a80b7a5a81dadb6998"
+    },
+    {
+      "id": "negation",
+      "seconds": 1.75,
+      "decision": "ACCEPTED",
+      "reason": null,
+      "provider": "local_openai_compatible",
+      "input_sha256": "10b54b647c1e48d944d662fe82b1f6a8a321d1e3b98d3ccc274c3550a969f57f",
+      "output_sha256": "3bd3033545b2e19c8ddd54814cf6344f08da5a8d4be7722fd2d049bd7da95739"
+    }
+  ],
+  "scope": "actual local adapter only; synthetic evidence; no gate, approval, execution, or external API"
+}

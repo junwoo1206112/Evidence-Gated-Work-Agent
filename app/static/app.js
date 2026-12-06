@@ -10,6 +10,13 @@
     error: null,
     success: null,
     probeError: null,
+    questionReviewRun: null,
+    questionReviewItems: null,
+    questionReviewConfirmed: false,
+    questionReviewDirty: false,
+    conflictReviewRun: null,
+    conflictReviewItems: {},
+    conflictReviewDirty: false,
   };
 
   const REASON_LABELS = {
@@ -512,6 +519,26 @@
     }
   }
 
+  async function requestLlmProposal() {
+    if (state.busy || !state.detail) return;
+    state.busy = true;
+    state.error = null;
+    try {
+      const detail = await api(`/api/runs/${encodeURIComponent(state.runId)}/llm-proposal`, { method: "POST" });
+      state.detail = detail;
+      const proposal = detail.llm && detail.llm.proposal;
+      state.success = proposal && proposal.decision === "ACCEPTED"
+        ? "인용문 일치만 확인했습니다. 질문의 모든 항목에 답했는지 직접 확인하세요."
+        : "LLM 제안을 표시할 수 없습니다. 보류 또는 제공자 사용 불가 사유를 확인하세요.";
+      renderRun(detail);
+    } catch (error) {
+      state.error = error;
+      renderRun(state.detail);
+    } finally {
+      state.busy = false;
+    }
+  }
+
   function backToLanding() {
     state.runId = "";
     state.detail = null;
@@ -542,7 +569,10 @@
       renderSummary(detail),
       renderGate(detail),
       renderEvidence(detail),
+      renderQuestionReview(detail),
+      renderConflictScope(detail),
       renderPlan(detail),
+      renderLlmProposal(detail),
       renderApproval(detail),
       renderExecution(detail),
       renderAudit(detail)
@@ -727,6 +757,12 @@
                 el("div", { class: "button-row" }, tierBadge(item.source_tier), badge(`일치 ${item.matched_terms.length}`, "quiet")),
                 meter(item.retrieval_score),
                 el("blockquote", { class: "excerpt", text: item.excerpt }),
+                item.context && item.context.status === "AVAILABLE"
+                  ? el("details", {},
+                      el("summary", { text: "저장된 요약 문맥 보기" }),
+                      el("p", { class: "small muted", text: `${item.context.notice} 기준일: ${item.context.as_of}. 저장된 요약의 문자 위치: ${item.context.start}–${item.context.end} (0부터, 끝 제외).` }),
+                      el("p", { text: item.context.text }))
+                  : el("p", { class: "small", text: "저장 요약의 위치 확인 필요: 출처 원문을 직접 확인하세요." }),
                 item.matched_terms.length
                   ? el("div", { class: "small muted", text: `일치어: ${item.matched_terms.join(", ")}` })
                   : null,
@@ -740,6 +776,109 @@
           )
         : empty("검색된 근거 후보가 없습니다.")
     );
+  }
+
+  function renderConflictScope(detail) {
+    const scope = detail.conflict_scope || {};
+    const missing = scope.missing_metadata || [];
+    const documents = [...new Map([...(scope.conflict_targets || []), ...(scope.unclassified_documents || [])].map(doc => [doc.document_id, doc])).values()];
+    if (state.conflictReviewRun !== detail.run.run_id) {
+      state.conflictReviewRun = detail.run.run_id;
+      state.conflictReviewItems = Object.fromEntries((scope.review_items || []).map(x => [x.document_id, {...x}]));
+      state.conflictReviewDirty = false;
+    }
+    const conflictBadge = badge(state.conflictReviewDirty ? "검토 변경사항 미저장" : scope.status === "STALE" ? "변경됨 · 재검토 필요" : scope.status === "REVIEWED" ? "사람 검토 완료" : "검토 필요 · 승인 보류", "quiet");
+    const markConflictDirty = () => {
+      state.conflictReviewDirty = true;
+      conflictBadge.textContent = "검토 변경사항 미저장";
+      const approvalButton = document.getElementById("approve-run");
+      if (approvalButton) approvalButton.disabled = true;
+      const executionButton = document.getElementById("execute-run");
+      if (executionButton && !detail.capabilities.can_replay) executionButton.disabled = true;
+    };
+    const scopeMessage = ({
+      anchor_unavailable_or_invalid: "상충 검토 인증 키가 설정되지 않았거나 이전 키와 다릅니다. 운영자가 키를 확인하고 새 요청을 만들어야 합니다.",
+      missing_manifest: "이전 실행의 검사 기록이 없어 확인할 수 없습니다. 새 요청을 만들어 주세요.",
+      manifest_changed: "검사 기록이 변경되었거나 손상됐습니다. 새 요청을 만들어 주세요.",
+      context_changed: "요청 또는 자료가 변경되었습니다. 새 요청을 만들어 주세요.",
+    })[scope.reason];
+    return card("상충 검사 범위", "검사 범위와 메타데이터 누락을 확인하세요.",
+      conflictBadge,
+      scopeMessage ? el("p", {class: "small", text: scopeMessage}) : null,
+      el("p", {text: `검색 결과 ${scope.retrieved_count ?? "확인 불가"}건 · 상충 검사 후보 ${scope.conflict_target_count ?? "확인 불가"}건 · 메타데이터 누락 ${scope.missing_metadata ? missing.length : "확인 불가"}건`}),
+      missing.length ? el("p", {text: `누락 문서 ID: ${missing.join(", ")}`}) : el("p", {text: "검색 범위 밖의 문서는 확인되지 않습니다."}),
+      ...documents.map(doc => {
+        const item = state.conflictReviewItems[doc.document_id] ||= {document_id: doc.document_id, status: "uncertain", reason: ""};
+        const select = el("select", {"aria-label": `${doc.document_id} 검토 결과`}, el("option", {value:"uncertain", text:"불확실"}), el("option", {value:"conflict", text:"상충"}), el("option", {value:"clear", text:"검토 후 상충 없음"}));
+        select.value = item.status; select.addEventListener("change", () => { item.status = select.value; markConflictDirty(); });
+        const reason = el("textarea", {"aria-label": `${doc.document_id} 검토 사유`, rows:"2", placeholder:"판단 근거를 입력하세요"});
+        reason.value = item.reason; reason.addEventListener("input", () => { item.reason = reason.value; markConflictDirty(); });
+        return el("details", {}, el("summary", {text: `${doc.document_id} · ${doc.title} · ${doc.section} · ${doc.source_tier}`} ),
+          el("p", {text: `정책 키: ${doc.policy_key || "없음"} · 범위: ${doc.policy_scope || "없음"} · 값: ${doc.policy_value || "없음"} · 시행일: ${doc.effective_from || "없음"}`}),
+          el("p", {text: doc.content || "원문 없음"}), el("p", {text: `출처: ${doc.source_url || "없음"}`}), select, reason);
+      }),
+      scope.required_document_ids ? el("button", {type:"button", class:"button", disabled:state.busy, onClick: async () => {
+        state.busy = true;
+        try { state.detail = await api(`/api/runs/${encodeURIComponent(state.runId)}/conflict-review`, {method:"POST", body:JSON.stringify({items:Object.values(state.conflictReviewItems).filter(x => x.reason.trim())})}); state.conflictReviewDirty = false; state.error = null; state.success = "상충 검토를 저장했습니다."; }
+        catch (error) { state.error = error; }
+        finally { state.busy = false; renderRun(state.detail); }
+      }}, "상충 검토 저장") : null,
+      el("p", {text: scope.notice || "저장된 검사 범위를 확인할 수 없습니다."}));
+  }
+
+  function renderQuestionReview(detail) {
+    const review = detail.question_review || {status: "NOT_REVIEWED", items: []};
+    if (state.questionReviewRun !== detail.run.run_id) {
+      state.questionReviewRun = detail.run.run_id;
+      state.questionReviewItems = review.items.length ? review.items.map(x => ({...x})) :
+        [{text: detail.run.user_request, status: "uncertain", evidence_ids: []}];
+      state.questionReviewConfirmed = !!review.confirmed;
+      state.questionReviewDirty = false;
+    }
+    const reviewBadge = badge(({NOT_REVIEWED: "미검토", INCOMPLETE: "검토 미완료", REVIEWED: "사람 검토 기록됨", STALE: "변경됨 · 재검토 필요"})[review.status] || "검토 필요", "quiet");
+    const markDirty = () => { state.questionReviewDirty = true; reviewBadge.textContent = "저장되지 않은 변경"; };
+    if (state.questionReviewDirty) reviewBadge.textContent = "저장되지 않은 변경";
+    const valid = (detail.evidence || []).filter(x => x.citation_valid && x.source_tier === "public_summary");
+    const rows = state.questionReviewItems.map((item, index) => {
+      const textArea = el("textarea", {"aria-label": `질문 항목 ${index + 1}`, rows: "2"});
+      textArea.value = item.text;
+      textArea.addEventListener("input", () => { item.text = textArea.value; markDirty(); });
+      const statusSelect = el("select", {"aria-label": `근거 상태 ${index + 1}`},
+        el("option", {value: "uncertain", text: "불확실"}),
+        el("option", {value: "unsupported", text: "미지원"}),
+        el("option", {value: "supported", text: "근거 있음"}));
+      statusSelect.value = item.status;
+      statusSelect.addEventListener("change", () => { item.status = statusSelect.value; markDirty(); });
+      const evidenceSelect = el("select", {"aria-label": `근거 문서 ${index + 1}`},
+        el("option", {value: "", text: "근거 선택"}),
+        ...valid.map(x => el("option", {value: x.document_id, text: `${x.title} · ${x.section}`})));
+      evidenceSelect.value = item.evidence_ids[0] || "";
+      evidenceSelect.addEventListener("change", () => { item.evidence_ids = evidenceSelect.value ? [evidenceSelect.value] : []; markDirty(); });
+      return el("div", {class: "panel"}, el("strong", {text: `항목 ${index + 1}`}), textArea,
+        el("div", {class: "button-row"}, statusSelect, evidenceSelect,
+          el("button", {type: "button", class: "button", onClick: () => {
+            state.questionReviewItems.splice(index, 1); markDirty(); renderRun(detail);
+          }}, "항목 삭제")));
+    });
+    const check = el("input", {type: "checkbox", "aria-label": "질문과 근거를 직접 확인"});
+    check.checked = state.questionReviewConfirmed;
+    check.addEventListener("change", () => { state.questionReviewConfirmed = check.checked; markDirty(); });
+    return card("질문별 사람 검토", "질문 원문의 모든 글자가 항목 순서대로 이어지도록 나누고, 각 근거를 직접 확인하세요. 이 기록은 승인 권한이나 사실 검증이 아닙니다.",
+      reviewBadge,
+      ...rows,
+      el("div", {class: "button-row"}, el("button", {type: "button", class: "button", onClick: () => {
+        state.questionReviewItems.push({text: "", status: "uncertain", evidence_ids: []}); markDirty(); renderRun(detail);
+      }}, "항목 추가")),
+      el("label", {}, check, " 질문 분해와 각 근거를 직접 확인했습니다."),
+      el("button", {type: "button", class: "button", disabled: state.busy, onClick: async () => {
+        state.busy = true;
+        try {
+          const result = await api(`/api/runs/${encodeURIComponent(state.runId)}/question-review`, {method: "POST",
+            body: JSON.stringify({items: state.questionReviewItems, confirmed: state.questionReviewConfirmed})});
+          state.detail = result; state.questionReviewDirty = false; state.success = "질문 검토 기록을 저장했습니다."; state.error = null;
+        } catch (error) { state.error = error; }
+        finally { state.busy = false; renderRun(state.detail); }
+      }}, "검토 저장"));
   }
 
   function renderPlan(detail) {
@@ -820,6 +959,50 @@
     );
   }
 
+  function renderLlmProposal(detail) {
+    const llm = detail.llm || {};
+    const proposal = llm.proposal;
+    const status = proposal ? proposal.decision : llm.configured ? "READY" : "OFF";
+    const header = badge(status === "ACCEPTED" ? "인용 일치 · 검토 필요" : status, "quiet");
+    const action = llm.can_request_proposal
+      ? el("button", { class: "button", type: "button", disabled: state.busy, onClick: requestLlmProposal }, "LLM 인용 제안 요청")
+      : null;
+    if (!proposal) {
+      const reason = llm.mode === "disabled"
+        ? "기본 공개 데모는 LLM OFF입니다. API 키를 넣지 않아도 결정론적 흐름은 그대로 재현됩니다."
+        : llm.configured
+          ? "근거 게이트 통과 후, 아직 제안이 요청되지 않았습니다."
+          : "LLM 연결 설정을 확인하세요. 요청은 전송되지 않습니다.";
+      const privacy = llm.mode === "local_openai_compatible"
+        ? "요청 문장과 선택한 근거는 로컬 모델 서버에 전달됩니다. 모델 서버 실행 여부를 확인하세요."
+        : "요청 시 입력한 요청 문장과 선택된 공개 근거가 외부 제공자에게 전송됩니다. 개인정보와 비밀정보를 입력하지 마세요.";
+      return card("LLM 제안 (비권한)", reason, el("div", { class: "button-row" }, header, action), el("p", { class: "muted", text: llm.notice }), el("p", { class: "muted", text: privacy }));
+    }
+    const data = proposal.proposal;
+    return card(
+      "LLM 제안 (비권한)",
+      "이 결과는 기존 결정론적 plan hash·승인·실행 상태를 바꾸지 않습니다.",
+      header,
+      action,
+      kvGrid([
+        ["provider / model", `${proposal.provider} / ${proposal.model}`],
+        ["검증 결과", proposal.decision === "ACCEPTED" ? "인용문 일치만 확인" : proposal.decision],
+        ["보류 사유", proposal.hold_reason || "—"],
+        ["생성 시각", timeText(proposal.created_at)],
+      ]),
+      proposal.decision === "ACCEPTED" && data
+        ? el(
+            "div",
+            { class: "panel" },
+            el("h3", {}, "인용 제안 · 사람 검토 필요"),
+            el("p", { text: "질문의 일부가 빠졌을 수 있습니다. 각 질문에 대한 직접 근거와 상충 여부, 원문 문맥을 확인하세요." }),
+            el("ul", { class: "steps-list" }, ...data.claims.map((claim) => el("li", {}, el("span", { text: claim.text }), el("div", { class: "mono muted", text: `evidence: ${claim.evidence_ids.join(", ")}` })))),
+            el("p", { class: "small muted", text: "원문의 문맥과 최신성을 확인한 뒤 판단하세요." })
+          )
+        : empty(proposal.decision === "UNAVAILABLE" ? "제공자를 사용할 수 없어 제안을 생성하지 못했습니다." : "형식 또는 근거 확인에 실패해 제안을 보류했습니다.")
+    );
+  }
+
   function renderApproval(detail) {
     const run = detail.run;
     const approval = detail.approval;
@@ -893,7 +1076,8 @@
             {
               class: "button button-primary",
               type: "button",
-              disabled: !capabilities.can_approve || state.busy,
+              id: "approve-run",
+              disabled: !capabilities.can_approve || state.busy || state.conflictReviewDirty,
               onClick: () => decide("approve"),
             },
             "승인"
@@ -952,7 +1136,8 @@
             {
               class: "button button-primary",
               type: "button",
-              disabled: state.busy,
+              id: "execute-run",
+              disabled: state.busy || (state.conflictReviewDirty && !capabilities.can_replay),
               onClick: () => execute(false),
             },
             capabilities.can_replay ? "같은 키로 재요청 (멱등 확인)" : "모의 실행"

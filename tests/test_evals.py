@@ -29,6 +29,15 @@ def test_eval_cases_cover_required_scenarios() -> None:
         assert keyword in titles, keyword
 
 
+def test_approval_scenarios_explicitly_record_fixture_review() -> None:
+    payload = json.loads(CASES_PATH.read_text(encoding="utf-8"))
+    for case in payload["cases"]:
+        operations = [step["op"] for step in case["steps"]]
+        if "approve" in operations:
+            assert operations.index("fixture_conflict_review") < operations.index("approve"), case["id"]
+    assert "fixture" in payload["description"]
+
+
 def test_committed_eval_results_match_latest_run() -> None:
     assert RESULTS_JSON.exists(), "evals/results.json이 없습니다. python -m evals.run_evals를 실행하세요."
     payload = json.loads(RESULTS_JSON.read_text(encoding="utf-8"))

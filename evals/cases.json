@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "corpus_version": "1.0.0",
-  "description": "EG-01~EG-14 고정 평가. 모든 케이스는 네트워크·API 키 없이 임시 SQLite에서 실행된다.",
+  "description": "EG-01~EG-14 고정 평가. 모든 케이스는 네트워크·API 키 없이 임시 SQLite에서 실행되며, 승인 사례의 상충 검토는 테스트 전용 fixture이다.",
   "cases": [
     {
       "id": "EG-01",
@@ -162,6 +162,7 @@
           "demo_mode": "none",
           "expect": { "http": 201, "status": "PENDING_APPROVAL" }
         },
+        { "op": "fixture_conflict_review" },
         { "op": "approve", "expect": { "http": 200, "status": "APPROVED" } },
         {
           "op": "execute",
@@ -188,6 +189,7 @@
           "demo_mode": "fail_twice",
           "expect": { "http": 201, "status": "PENDING_APPROVAL" }
         },
+        { "op": "fixture_conflict_review" },
         { "op": "approve", "expect": { "http": 200, "status": "APPROVED" } },
         {
           "op": "execute",
@@ -214,6 +216,7 @@
           "demo_mode": "fail_once",
           "expect": { "http": 201, "status": "PENDING_APPROVAL" }
         },
+        { "op": "fixture_conflict_review" },
         { "op": "approve", "expect": { "http": 200, "status": "APPROVED" } },
         {
           "op": "execute",
@@ -241,6 +244,7 @@
           "demo_mode": "none",
           "expect": { "http": 201, "status": "PENDING_APPROVAL" }
         },
+        { "op": "fixture_conflict_review" },
         { "op": "approve", "expect": { "http": 200, "status": "APPROVED" } },
         {
           "op": "execute",
@@ -266,6 +270,7 @@
           "demo_mode": "none",
           "expect": { "http": 201, "status": "PENDING_APPROVAL" }
         },
+        { "op": "fixture_conflict_review" },
         { "op": "approve", "expect": { "http": 200, "status": "APPROVED" } },
         { "op": "tamper_plan" },
         {
@@ -291,6 +296,7 @@
           "demo_mode": "none",
           "expect": { "http": 201, "status": "PENDING_APPROVAL" }
         },
+        { "op": "fixture_conflict_review" },
         { "op": "approve", "expect": { "http": 200, "status": "APPROVED" } },
         {
           "op": "approve",

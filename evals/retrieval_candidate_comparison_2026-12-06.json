@@ -1,0 +1,426 @@
+{
+  "case_files": {
+    "local_model_new_queries.json": "2bb790e3495fae55799fe3a9c0594fd4304907606e7b958a6099f077043b9df9",
+    "retrieval_holdout_2026-12-06.json": "9c61647b5c224e51648fb1987c894a7cdd5586899a1ccc5b0d23b94ed5d6ab27"
+  },
+  "candidate_stopwords": [
+    "관한",
+    "내용"
+  ],
+  "scope": "같은 14문서; 수작업 질의; 외부 일반화 성능 아님",
+  "runs": {
+    "baseline": [
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_supported_01",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-facility-contract-delay",
+          "pps-facility-contract-guarantee",
+          "pps-price-change"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_supported_02",
+        "expected_gate": "pass",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": false,
+        "valid_document_ids": [
+          "pps-facility-contract-delay"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_supported_03",
+        "expected_gate": "pass",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": false,
+        "valid_document_ids": [
+          "pps-facility-contract-delay"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_selected_01",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-design-competition",
+          "pps-facility-qualification"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_selected_02",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-price-change",
+          "pps-price-survey",
+          "pps-stockpile-operation"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_selected_03",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-facility-safety",
+          "pps-stockpile-operation"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_unsupported_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_unsupported_02",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_unsupported_03",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_conflict_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "pos_01",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-foreign-purchase",
+          "pps-registration-team"
+        ]
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "pos_02",
+        "expected_gate": "pass",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": false,
+        "valid_document_ids": [
+          "pps-design-competition"
+        ]
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "pos_03",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-facility-contract-delay",
+          "pps-facility-contract-guarantee",
+          "pps-price-change"
+        ]
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_mixed_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_mixed_02",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_single_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_conflict_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": [
+          "fixture-goods-guarantee-10"
+        ]
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_missing_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_outside_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      }
+    ],
+    "candidate": [
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_supported_01",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-facility-contract-delay",
+          "pps-facility-contract-guarantee",
+          "pps-price-change"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_supported_02",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-facility-contract-delay",
+          "pps-facility-contract-guarantee"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_supported_03",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-facility-contract-delay",
+          "pps-facility-contract-guarantee",
+          "pps-price-change"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_selected_01",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-design-competition",
+          "pps-facility-qualification"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_selected_02",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-price-change",
+          "pps-price-survey",
+          "pps-stockpile-operation"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_selected_03",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-facility-safety",
+          "pps-stockpile-operation"
+        ]
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_unsupported_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_unsupported_02",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_unsupported_03",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "local_model_new_queries.json",
+        "id": "new_conflict_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "pos_01",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-foreign-purchase",
+          "pps-registration-team"
+        ]
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "pos_02",
+        "expected_gate": "pass",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": false,
+        "valid_document_ids": [
+          "pps-design-competition"
+        ]
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "pos_03",
+        "expected_gate": "pass",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": true,
+        "valid_document_ids": [
+          "pps-facility-contract-delay",
+          "pps-facility-contract-guarantee",
+          "pps-price-change"
+        ]
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_mixed_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_mixed_02",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_single_01",
+        "expected_gate": "block",
+        "state": "PENDING_APPROVAL",
+        "passed_gate": true,
+        "expected_sources_valid": null,
+        "valid_document_ids": [
+          "pps-facility-contract-delay",
+          "pps-facility-contract-guarantee",
+          "pps-facility-qualification",
+          "pps-facility-safety",
+          "pps-price-change"
+        ]
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_conflict_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": [
+          "fixture-goods-guarantee-10"
+        ]
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_missing_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      },
+      {
+        "set": "retrieval_holdout_2026-12-06.json",
+        "id": "neg_outside_01",
+        "expected_gate": "block",
+        "state": "EVIDENCE_INSUFFICIENT",
+        "passed_gate": false,
+        "expected_sources_valid": null,
+        "valid_document_ids": []
+      }
+    ]
+  }
+}

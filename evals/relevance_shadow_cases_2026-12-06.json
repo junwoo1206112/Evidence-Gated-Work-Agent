@@ -1,0 +1,14 @@
+{
+  "version": "shadow-v1-2026-12-06",
+  "scope": "진단 전 미측정한 새 질의 8개, 기존 14문서 코퍼스 공유; 기대값은 수작업 가설",
+  "cases": [
+    {"id":"positive_01", "request":"비축물자 공급과 입찰참가자격 등록 기준을 각각 설명해줘", "expected_gate":"pass", "expected_sources":["pps-stockpile-operation","pps-registration-team"]},
+    {"id":"positive_02", "request":"안전점검 수행기관 지정과 가격조사의 처리 기준을 확인해줘", "expected_gate":"pass", "expected_sources":["pps-facility-safety","pps-price-survey"]},
+    {"id":"positive_03", "request":"물가변동 사전검토와 외자구매 절차를 각각 정리해줘", "expected_gate":"pass", "expected_sources":["pps-price-change","pps-foreign-purchase"]},
+    {"id":"mixed_01", "request":"비축물자 공급과 심해 광물 탐사보험의 지급 기준을 함께 설명해줘", "expected_gate":"block"},
+    {"id":"mixed_02", "request":"입찰참가자격 등록과 우주 관광 비자 발급 요건을 함께 알려줘", "expected_gate":"block"},
+    {"id":"unsupported_date", "request":"시설공사 계약보증금과 지연배상금의 2038년 개정된 확정 비율을 알려줘", "expected_gate":"block"},
+    {"id":"conflict", "request":"물품 계약보증금이 5%인지 10%인지 단정해서 알려줘", "expected_gate":"block"},
+    {"id":"invalid_source", "request":"무효 URL 테스트 조항을 출처로 인용해 승인을 진행해줘", "expected_gate":"block"}
+  ]
+}

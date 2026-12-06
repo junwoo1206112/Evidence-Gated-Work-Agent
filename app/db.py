@@ -91,6 +91,49 @@ CREATE TABLE IF NOT EXISTS executions (
     UNIQUE (run_id, idempotency_key, attempt)
 );
 
+CREATE TABLE IF NOT EXISTS llm_proposals (
+    proposal_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL UNIQUE REFERENCES runs(run_id) ON DELETE CASCADE,
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    decision TEXT NOT NULL CHECK (decision IN ('ACCEPTED','HOLD','UNAVAILABLE')),
+    hold_reason TEXT,
+    result_json TEXT,
+    input_sha256 TEXT,
+    output_sha256 TEXT,
+    created_at TEXT NOT NULL
+);
+
+-- A durable per-run claim prevents concurrent provider calls across processes.
+-- It is explicitly released after completion; a process crash requires
+-- operator reconciliation rather than automatically issuing a duplicate call.
+CREATE TABLE IF NOT EXISTS llm_proposal_inflight (
+    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
+    claim_token TEXT NOT NULL,
+    started_at TEXT NOT NULL
+);
+
+-- Optional, non-authoritative user review; never creates approval or execution.
+CREATE TABLE IF NOT EXISTS question_reviews (
+    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
+    review_json TEXT NOT NULL,
+    context_sha256 TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS retrieval_manifests (
+    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
+    manifest_json TEXT NOT NULL,
+    manifest_sha256 TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS conflict_reviews (
+    run_id TEXT PRIMARY KEY REFERENCES runs(run_id) ON DELETE CASCADE,
+    manifest_sha256 TEXT NOT NULL,
+    review_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS audit_events (
     event_id INTEGER PRIMARY KEY AUTOINCREMENT,
     run_id TEXT NOT NULL REFERENCES runs(run_id) ON DELETE CASCADE,
@@ -234,6 +277,11 @@ class Database:
                 "executions": int(
                     connection.execute(
                         "SELECT COUNT(*) FROM executions WHERE run_id = ?", (run_id,)
+                    ).fetchone()[0]
+                ),
+                "llm_proposals": int(
+                    connection.execute(
+                        "SELECT COUNT(*) FROM llm_proposals WHERE run_id = ?", (run_id,)
                     ).fetchone()[0]
                 ),
                 "evidence": int(

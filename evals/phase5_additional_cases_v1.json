@@ -1,0 +1,8 @@
+{
+  "version":"phase5-additional-v1",
+  "provenance":"개발자가 작성한 가상 매장 운영 문장; 실험용이며 독립 주석 아님",
+  "cases":[
+    {"id":"conditional_refund", "request":"할인 상품 환불 조건을 확인해줘", "evidence":[{"document_id":"refund", "title":"가상 매장 규칙", "excerpt":"할인 상품은 구매 후 7일 이내 영수증이 있을 때만 환불할 수 있다."}]},
+    {"id":"unsupported_composite", "request":"할인 상품 환불 조건과 화성 배송비를 확인해줘", "evidence":[{"document_id":"refund", "title":"가상 매장 규칙", "excerpt":"할인 상품은 구매 후 7일 이내 영수증이 있을 때만 환불할 수 있다."}]}
+  ]
+}

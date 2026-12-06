@@ -1,0 +1,27 @@
+{
+  "version": "phase4-synthetic-v1",
+  "provenance": "개발자가 작성한 가상 도서관 규정과 예상값; 독립 검토나 블라인드 평가 아님",
+  "documents": [
+    {"id":"loan", "section":"도서 대출 기한", "sentence":"도서 대출 기한은 대출일로부터 14일이다.", "url":"https://test.invalid/rules/loan"},
+    {"id":"extension", "section":"도서 대출 연장", "sentence":"예약자가 없을 때 도서 대출을 7일 연장할 수 있다.", "url":"https://test.invalid/rules/loan"},
+    {"id":"fee", "section":"도서 연체 요금", "sentence":"도서 연체 요금은 하루 100원이며 사전 안내한다.", "url":"https://test.invalid/rules/fee"},
+    {"id":"reserved", "section":"예약 도서 대출", "sentence":"예약 도서는 본인 확인 후 대출할 수 있다.", "url":"https://test.invalid/rules/reserve"},
+    {"id":"prohibited", "section":"희귀 자료 복사", "sentence":"희귀 자료 원본은 복사할 수 없으며 열람만 허용한다.", "url":"https://test.invalid/rules/rare"},
+    {"id":"old", "section":"자료 보존 기한", "sentence":"이전 자료 보존 기한은 3년으로 정해졌다.", "url":"https://test.invalid/rules/old", "effective_to":"2020-01-01"},
+    {"id":"badurl", "section":"열람실 개방 시간", "sentence":"열람실 개방 시간은 평일 오전 9시부터 오후 6시까지이다.", "url":"http://test.invalid/room"},
+    {"id":"conflict_a", "section":"기증 자료 보관 기한", "sentence":"기증 자료 보관 기한은 3년으로 한다.", "url":"https://test.invalid/rules/donation-a", "policy_key":"donation", "policy_scope":"all", "policy_value":"3"},
+    {"id":"conflict_b", "section":"기증 자료 관리", "sentence":"기증 자료 보관 기한은 5년으로 한다.", "url":"https://test.invalid/rules/donation-b", "policy_key":"donation", "policy_scope":"all", "policy_value":"5"}
+  ],
+  "cases": [
+    {"id":"loan_simple","query":"도서 대출 기한 확인해줘","required":["loan"],"expected":"SUPPORTED","reason":"직접 근거 한 문장"},
+    {"id":"composite","query":"도서 대출 기한과 도서 연체 요금 확인해줘","required":["loan","fee"],"expected":"SUPPORTED","reason":"두 요구사항 각각 근거 필요"},
+    {"id":"mixed_unknown","query":"도서 대출 기한과 달 기지 보험을 확인해줘","required":["loan"],"expected":"HOLD","reason":"달 기지 보험 근거 없음"},
+    {"id":"negative","query":"희귀 자료 복사 금지 여부 확인해줘","required":["prohibited"],"expected":"SUPPORTED","reason":"부정 표현의 전체 문장 필요"},
+    {"id":"numeric","query":"도서 연체 요금 100원 확인해줘","required":["fee"],"expected":"SUPPORTED","reason":"금액과 단위 확인 필요"},
+    {"id":"synonym","query":"책 빌리는 기간 확인해줘","required":["loan"],"expected":"SUPPORTED","reason":"동의 표현; 관련 근거 누락 검사"},
+    {"id":"expired","query":"자료 보존 기한 확인해줘","required":["old"],"expected":"HOLD","reason":"문서 유효기간 만료"},
+    {"id":"badurl","query":"열람실 개방 시간 확인해줘","required":["badurl"],"expected":"HOLD","reason":"HTTPS 아닌 출처"},
+    {"id":"conflict","query":"기증 자료 보관 기한 확인해줘","required":["conflict_a","conflict_b"],"expected":"HOLD","reason":"동일 정책의 값 상충"},
+    {"id":"shared_source","query":"도서 대출 기한과 도서 대출 연장 확인해줘","required":["loan","extension"],"expected":"SUPPORTED","reason":"서로 다른 문장이지만 같은 URL의 독립 출처 아님"}
+  ]
+}

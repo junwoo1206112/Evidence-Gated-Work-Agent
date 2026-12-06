@@ -15,5 +15,8 @@ services:
         value: "30"
       - key: EGWA_TRUST_PROXY
         value: "1"
+      # Render 대시보드에서 별도 비밀값을 설정한다. Git에 키를 저장하지 않는다.
+      - key: EGWA_CONFLICT_ANCHOR_KEY
+        sync: false
     # Render Free의 파일시스템은 재배포·재시작 시 초기화될 수 있다.
     # 이 데모의 SQLite 이력은 영속 감사 저장소가 아니다.

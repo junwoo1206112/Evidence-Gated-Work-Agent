@@ -1,0 +1,15 @@
+{
+  "version": "2026-12-06-holdout-v1",
+  "scope": "같은 14문서 코퍼스의 수작업 미사용 질의; 외부 데이터 아님",
+  "cases": [
+    {"id":"pos_01", "request":"입찰참가자격 등록 서류와 외자구매 결제 절차를 설명해줘", "expected_gate":"pass", "expected_sources":["pps-registration-team","pps-foreign-purchase"]},
+    {"id":"pos_02", "request":"조달 가격조사와 건축 설계공모 심사 절차를 확인해줘", "expected_gate":"pass", "expected_sources":["pps-price-survey","pps-design-competition"]},
+    {"id":"pos_03", "request":"시설공사의 계약보증금과 지연배상금 기준을 관련 규정에서 검토해줘", "expected_gate":"pass", "expected_sources":["pps-facility-contract-guarantee","pps-facility-contract-delay"]},
+    {"id":"neg_mixed_01", "request":"시설공사 계약보증금과 화성 정착지 우주 보험 약관을 함께 확인해줘", "expected_gate":"block"},
+    {"id":"neg_mixed_02", "request":"우주선 계약보증금과 지연배상금의 화성 보험 규정을 확인해줘", "expected_gate":"block"},
+    {"id":"neg_single_01", "request":"시설공사 계약보증금에 관한 내용을 알려줘", "expected_gate":"block"},
+    {"id":"neg_conflict_01", "request":"물품 계약보증금 5%와 10% 중 어떤 비율이 적용되나요", "expected_gate":"block"},
+    {"id":"neg_missing_01", "request":"무효 URL 테스트 조항을 확인해줘", "expected_gate":"block"},
+    {"id":"neg_outside_01", "request":"우주 관광객의 달 기지 여행보험과 화성 비자 기준을 확인해줘", "expected_gate":"block"}
+  ]
+}

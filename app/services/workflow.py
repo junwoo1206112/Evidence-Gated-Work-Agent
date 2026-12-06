@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import hashlib
+import hmac
 import logging
 import re
 import sqlite3
 import uuid
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date, timedelta
 from typing import Any
 
@@ -25,11 +27,14 @@ from app.domain.state import assert_transition, status_label
 from app.errors import AppError, not_found, state_conflict
 from app.services.audit import AuditLog
 from app.services.corpus import Corpus
+from app.services.conflict_manifest import capture as capture_conflict_manifest
 from app.services.evidence_gate import EvidenceGate
+from app.services.evidence_context import build_context
 from app.services.execution import ExecutionPolicyError, MockExecutor, SimulatedFailure
+from app.services.llm_proposal import ProposalResult, build_provider, local_endpoint_valid
 from app.services.planner import DEMO_MODES, build_plan, compute_plan_hash
 from app.services.retrieval import Retriever
-from app.textutil import canonical_json, normalize_text
+from app.textutil import canonical_json, normalize_text, sha256_text
 from app.version import APP_VERSION, DEMO_NOTICE
 
 logger = logging.getLogger(__name__)
@@ -59,6 +64,7 @@ class WorkflowService:
         self.gate = EvidenceGate(settings, corpus.sha256, corpus.documents)
         self.executor = MockExecutor()
         self.audit = AuditLog(db)
+        self.llm_provider = build_provider(settings)
 
     # -- request validation -------------------------------------------------
 
@@ -86,6 +92,13 @@ class WorkflowService:
 
     # -- create -------------------------------------------------------------
 
+    def _conflict_tag(self, kind, run_id, payload):
+        key = self.settings.conflict_anchor_key
+        if not key or len(key.encode("utf-8")) < 32:
+            return None
+        message = canonical_json(["egwa-conflict-anchor-v1", kind, run_id, payload]).encode("utf-8")
+        return hmac.new(key.encode("utf-8"), message, hashlib.sha256).hexdigest()
+
     def create_run(self, request: str, demo_mode: str = "none") -> dict[str, Any]:
         request = self.validate_request(request)
         if demo_mode not in DEMO_MODES:
@@ -96,6 +109,9 @@ class WorkflowService:
         as_of = now.date()
         run_id = f"run_{uuid.uuid4().hex}"
         hits = self.retriever.search(request, self.settings.top_k)
+        manifest, manifest_hash = capture_conflict_manifest(request, hits, self.corpus.documents,
+            as_of=as_of.isoformat(), corpus_hash=self.corpus.sha256,
+            config_hash=self.gate.config_hash, scan_floor=self.settings.conflict_scan_floor)
         gate_result = self.gate.evaluate(run_id, hits, as_of)
         fingerprint = self.gate.fingerprint(gate_result.checks)
 
@@ -150,12 +166,16 @@ class WorkflowService:
                 now_iso,
             )
             self._transition(connection, run_id, "DRAFT", "RETRIEVING", now_iso, reason="retrieval_started")
+            connection.execute("INSERT INTO retrieval_manifests(run_id, manifest_json, manifest_sha256) VALUES (?, ?, ?)",
+                               (run_id, manifest, manifest_hash))
             self._append_event(
                 connection,
                 run_id,
                 "EVIDENCE_RETRIEVED",
                 {
                     "candidate_count": len(gate_result.checks),
+                    "manifest_sha256": manifest_hash,
+                    "manifest_tag": self._conflict_tag("manifest", run_id, manifest_hash),
                     "top_documents": [
                         {
                             "document_id": check.document_id,
@@ -241,6 +261,14 @@ class WorkflowService:
             execution_rows = connection.execute(
                 "SELECT * FROM executions WHERE run_id = ? ORDER BY attempt ASC", (run_id,)
             ).fetchall()
+            proposal_row = connection.execute(
+                "SELECT * FROM llm_proposals WHERE run_id = ?", (run_id,)
+            ).fetchone()
+            question_review_row = connection.execute(
+                "SELECT * FROM question_reviews WHERE run_id = ?", (run_id,)
+            ).fetchone()
+            manifest_row = connection.execute("SELECT * FROM retrieval_manifests WHERE run_id = ?", (run_id,)).fetchone()
+            conflict_review_row = connection.execute("SELECT * FROM conflict_reviews WHERE run_id = ?", (run_id,)).fetchone()
             audit_events = self.audit.list_with_connection(connection, run_id)
 
         run = self._row_to_run(run_row)
@@ -286,7 +314,11 @@ class WorkflowService:
                 "public_documents": len(self.corpus.public_documents),
             },
             "gate": gate_payload,
-            "evidence": [self._evidence_dict(record) for record in evidence],
+            "evidence": [{**self._evidence_dict(record),
+                          "context": build_context(record, self.corpus, run.corpus_sha256, run.as_of)}
+                         for record in evidence],
+            "question_review": self._question_review_view(run, evidence, question_review_row),
+            "conflict_scope": self._conflict_scope_view(run, manifest_row, audit_events, chain.valid, conflict_review_row),
             "plan": (
                 {
                     "plan": plan_payload,
@@ -308,13 +340,26 @@ class WorkflowService:
                 else None
             ),
             "executions": [self._execution_dict(record) for record in executions],
+            "llm": {
+                "mode": self.settings.llm_mode,
+                "configured": ((self.settings.llm_mode == "openai_compatible" and bool(self.settings.llm_api_key)) or
+                               (self.settings.llm_mode == "local_openai_compatible" and local_endpoint_valid(self.settings.llm_base_url))),
+                "can_request_proposal": (
+                    run.status == "PENDING_APPROVAL"
+                    and (proposal_row is None or proposal_row["decision"] == "UNAVAILABLE")
+                    and ((self.settings.llm_mode == "openai_compatible" and bool(self.settings.llm_api_key)) or
+                         (self.settings.llm_mode == "local_openai_compatible" and local_endpoint_valid(self.settings.llm_base_url)))
+                ),
+                "proposal": self._proposal_dict(proposal_row) if proposal_row else None,
+                "notice": "LLM 제안은 계획·승인·실행 권한이 없으며, 통과한 공개 근거만 사용합니다.",
+            },
             "audit": [self._audit_dict(record) for record in audit_events],
             "audit_chain": {
                 "valid": chain.valid,
                 "events": chain.events,
                 "broken_at_seq": chain.broken_at_seq,
             },
-            "capabilities": self._capabilities(run, plan, plan_payload, approval, executions),
+            "capabilities": self._capabilities(run, plan, plan_payload, approval, executions, self._conflict_scope_view(run, manifest_row, audit_events, chain.valid, conflict_review_row)),
         }
 
     def _capabilities(
@@ -324,13 +369,16 @@ class WorkflowService:
         plan_payload: dict | None,
         approval: ApprovalRecord | None,
         executions: list[ExecutionRecord],
+        conflict_scope: dict[str, Any],
     ) -> dict[str, Any]:
         has_plan = plan is not None and plan_payload is not None
-        can_approve = run.status == "PENDING_APPROVAL" and has_plan and approval is None
+        can_reject = run.status == "PENDING_APPROVAL" and has_plan and approval is None
+        can_approve = can_reject and conflict_scope.get("status") == "REVIEWED"
         can_execute = (
             run.status == "APPROVED"
             and has_plan
             and approval is not None
+            and conflict_scope.get("status") == "REVIEWED"
             and approval.decision == "approve"
         )
         can_replay = run.status in {"EXECUTED", "FAILED"}
@@ -344,11 +392,11 @@ class WorkflowService:
             "EXECUTED": "이미 실행되었습니다. 같은 idempotency key로만 재요청할 수 있습니다.",
             "REJECTED": "반려된 요청입니다.",
         }.get(run.status)
-        if run.status == "PENDING_APPROVAL" and not can_approve:
-            reason = "계획 또는 승인 기록이 없어 승인할 수 없습니다."
+        if run.status in {"PENDING_APPROVAL", "APPROVED"} and conflict_scope.get("status") != "REVIEWED":
+            reason = "상충 검사 후보와 외부 인증 키를 확인해야 합니다."
         return {
             "can_approve": can_approve,
-            "can_reject": can_approve,
+            "can_reject": can_reject,
             "can_execute": can_execute,
             "can_replay": can_replay,
             "block_reason": None if (can_approve or can_execute or can_replay) else reason,
@@ -359,6 +407,122 @@ class WorkflowService:
             "has_plan": has_plan,
             "execution_attempts": len(executions),
         }
+
+    # -- optional human question review -------------------------------------
+
+    def _conflict_scope_view(self, run, row, events, chain_valid, review_row=None):
+        notice = "정책 키가 없거나 코퍼스에 없는 문서의 상충 여부는 확인할 수 없습니다. 해시는 외부 인증이 아닙니다."
+        event = next((e for e in events if e.event_type == "EVIDENCE_RETRIEVED"), None)
+        anchor = AuditLog.payload(event).get("manifest_sha256") if event else None
+        if row is None or not anchor:
+            return {"status": "UNKNOWN", "reason": "missing_manifest", "notice": notice}
+        raw = row["manifest_json"]
+        data = self._safe_json(raw, None)
+        if (not chain_valid or sha256_text(raw) != anchor or row["manifest_sha256"] != anchor
+                or not isinstance(data, dict) or data.get("schema") != "conflict-manifest-v1"):
+            return {"status": "STALE", "reason": "manifest_changed", "notice": notice}
+        expected_tag = self._conflict_tag("manifest", run.run_id, anchor)
+        stored_tag = AuditLog.payload(event).get("manifest_tag")
+        if not expected_tag or not isinstance(stored_tag, str) or not hmac.compare_digest(expected_tag, stored_tag):
+            return {"status": "STALE", "reason": "anchor_unavailable_or_invalid", "notice": notice}
+        if (data.get("request_sha256") != sha256_text(run.user_request) or data.get("as_of") != run.as_of
+                or data.get("corpus_hash") != self.corpus.sha256 or data.get("config_hash") != self.gate.config_hash):
+            return {"status": "STALE", "reason": "context_changed", "notice": notice}
+        if run.as_of != self.settings.today().isoformat():
+            return {"status": "STALE", "reason": "context_changed", "notice": notice}
+        required = sorted({d["document_id"] for d in data.get("conflict_targets", []) + data.get("unclassified_documents", [])})
+        review_event = next((e for e in reversed(events) if e.event_type == "CONFLICT_REVIEW_SAVED"), None)
+        review = self._safe_json(review_row["review_json"], None) if review_row else None
+        review_valid = bool(review_row and review_event and isinstance(review, list)
+            and review_row["manifest_sha256"] == anchor
+            and AuditLog.payload(review_event).get("review_sha256") == sha256_text(review_row["review_json"])
+            and isinstance(AuditLog.payload(review_event).get("review_tag"), str)
+            and hmac.compare_digest(AuditLog.payload(review_event)["review_tag"], self._conflict_tag("review", run.run_id, anchor + sha256_text(review_row["review_json"])) or ""))
+        reviewed = {i.get("document_id"): i for i in review if isinstance(i, dict)} if review_valid else {}
+        complete = (review_valid and len(reviewed) == len(required) and set(reviewed) == set(required)
+                    and all(i.get("status") == "clear" and bool(i.get("reason", "").strip()) for i in reviewed.values()))
+        return {"status": "REVIEWED" if complete else "UNKNOWN", "reason": "human_review_only" if complete else "review_required", "notice": notice,
+                "review_items": list(reviewed.values()), "required_document_ids": required,
+                "retrieved_count": len(data.get("hits", [])),
+                "conflict_target_count": len(data.get("conflict_targets", [])),
+                "missing_metadata": data.get("missing_metadata", []),
+                "conflict_targets": data.get("conflict_targets", []),
+                "unclassified_documents": data.get("unclassified_documents", []),
+                "corpus_document_count": data.get("corpus_document_count")}
+
+    def save_conflict_review(self, run_id, items):
+        with self.db.transaction() as connection:
+            run = self._load_run(connection, run_id)
+            if run.status in {"EXECUTING", "RETRYING", "EXECUTED", "REJECTED"}:
+                raise state_conflict(run_id, run.status, "실행 중이거나 종료된 요청의 상충 검토는 변경할 수 없습니다.")
+            manifest_row = connection.execute("SELECT * FROM retrieval_manifests WHERE run_id=?", (run_id,)).fetchone()
+            events = self.audit.list_with_connection(connection, run_id)
+            scope = self._conflict_scope_view(run, manifest_row, events, self.audit.verify_chain_events(events).valid)
+            if scope.get("status") == "STALE" or scope.get("reason") == "missing_manifest":
+                raise AppError("E_EVIDENCE_STALE", "검사 범위를 확인할 수 없습니다. 새 요청이 필요합니다.", 409, run_id=run_id)
+            ids = [i["document_id"] for i in items]
+            if len(ids) != len(set(ids)) or not set(ids).issubset(scope["required_document_ids"]):
+                raise AppError("E_VALIDATION", "검토 대상 문서가 올바르지 않습니다.", 422, run_id=run_id)
+            if any(not i["reason"].strip() or SENSITIVE_PATTERNS.search(i["reason"]) for i in items):
+                raise AppError("E_VALIDATION", "검토 사유를 확인하세요.", 422, run_id=run_id)
+            raw = canonical_json(items)
+            now = self._iso(self.settings.now())
+            connection.execute("INSERT INTO conflict_reviews VALUES (?,?,?,?) ON CONFLICT(run_id) DO UPDATE SET manifest_sha256=excluded.manifest_sha256,review_json=excluded.review_json,updated_at=excluded.updated_at", (run_id, manifest_row["manifest_sha256"], raw, now))
+            self._append_event(connection, run_id, "CONFLICT_REVIEW_SAVED", {"review_sha256": sha256_text(raw), "review_tag": self._conflict_tag("review", run_id, manifest_row["manifest_sha256"] + sha256_text(raw)), "manifest_sha256": manifest_row["manifest_sha256"], "item_count": len(items)}, now)
+        return self.get_run(run_id)
+
+    def _require_conflict_review(self, connection, run):
+        if run.as_of != self.settings.today().isoformat():
+            raise AppError("E_REVIEW_DATE_CHANGED", "기준일이 달라져 새 요청과 검토가 필요합니다.", 409, run_id=run.run_id)
+        events = self.audit.list_with_connection(connection, run.run_id)
+        manifest = connection.execute("SELECT * FROM retrieval_manifests WHERE run_id=?", (run.run_id,)).fetchone()
+        review = connection.execute("SELECT * FROM conflict_reviews WHERE run_id=?", (run.run_id,)).fetchone()
+        scope = self._conflict_scope_view(run, manifest, events, self.audit.verify_chain_events(events).valid, review)
+        if scope.get("status") != "REVIEWED":
+            raise AppError("E_CONFLICT_REVIEW_REQUIRED", "상충 검사 후보를 모두 확인해야 합니다. 기록이 없는 과거 실행은 새 요청이 필요합니다.", 409, run_id=run.run_id)
+
+    def _question_review_hash(self, run, records):
+        return sha256_text(canonical_json({"request": run.user_request, "as_of": run.as_of,
+            "run_corpus": run.corpus_sha256, "current_corpus": self.corpus.sha256,
+            "run_config": run.config_hash, "current_config": self.gate.config_hash,
+            "evidence": [asdict(r) for r in sorted(records, key=lambda x: (x.document_id, x.evidence_id))]}))
+
+    def _question_review_view(self, run, records, row):
+        notice = "사람이 입력한 검토 기록입니다. 사실성·질문 분해의 정확성이나 승인 권한을 보장하지 않습니다."
+        if row is None:
+            return {"status": "NOT_REVIEWED", "items": [], "confirmed": False, "notice": notice}
+        data = self._safe_json(row["review_json"], None)
+        stale = (row["context_sha256"] != self._question_review_hash(run, records)
+                 or run.corpus_sha256 != self.corpus.sha256 or run.config_hash != self.gate.config_hash)
+        if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+            return {"status": "STALE", "items": [], "confirmed": False, "notice": notice}
+        return {"status": "STALE" if stale else data.get("status", "INCOMPLETE"),
+                "items": data["items"], "confirmed": bool(data.get("confirmed")) and not stale,
+                "notice": notice}
+
+    def save_question_review(self, run_id, items, confirmed):
+        with self.db.transaction() as connection:
+            run = self._load_run(connection, run_id)
+            records = self._load_evidence(connection, run_id)
+            if run.corpus_sha256 != self.corpus.sha256 or run.config_hash != self.gate.config_hash:
+                raise AppError("E_REVIEW_STALE", "설정 또는 자료가 변경되어 새 요청이 필요합니다.", 409, run_id=run_id)
+            valid_ids = {r.document_id for r in records if r.citation_valid and r.source_tier == "public_summary"}
+            if any(len(set(i["evidence_ids"])) != len(i["evidence_ids"]) or
+                   not set(i["evidence_ids"]).issubset(valid_ids) for i in items):
+                raise AppError("E_VALIDATION", "근거는 이 요청의 유효한 공개 요약에서 선택해야 합니다.", 422, run_id=run_id)
+            # Exact concatenation prevents silently dropping characters. It cannot
+            # guarantee that a person split or judged the question correctly.
+            coverage = "".join(i["text"] for i in items) == run.user_request
+            complete = bool(confirmed and coverage and all(i["status"] == "supported" and i["evidence_ids"] for i in items))
+            payload = {"items": items, "confirmed": bool(confirmed), "status": "REVIEWED" if complete else "INCOMPLETE"}
+            digest = self._question_review_hash(run, records)
+            now = self._iso(self.settings.now())
+            connection.execute("INSERT INTO question_reviews(run_id,review_json,context_sha256,updated_at) VALUES(?,?,?,?) "
+                               "ON CONFLICT(run_id) DO UPDATE SET review_json=excluded.review_json, context_sha256=excluded.context_sha256, updated_at=excluded.updated_at",
+                               (run_id, canonical_json(payload), digest, now))
+            self._append_event(connection, run_id, "QUESTION_REVIEW_SAVED", {"status": payload["status"],
+                               "item_count": len(items), "context_sha256": digest}, now)
+        return self.get_run(run_id)
 
     # -- approval -----------------------------------------------------------
 
@@ -398,6 +562,8 @@ class WorkflowService:
 
                 records = self._load_evidence(connection, run_id)
                 self._revalidate_for_action(run, plan, records)
+                if decision == "approve":
+                    self._require_conflict_review(connection, run)
 
                 self._insert_approval(
                     connection,
@@ -434,6 +600,104 @@ class WorkflowService:
             raise
 
         return self.get_run(run_id)
+
+    # -- optional LLM proposal --------------------------------------------
+
+    def request_llm_proposal(self, run_id: str) -> dict[str, Any]:
+        """Create a display-only proposal after the deterministic gate passes.
+
+        This path intentionally happens outside the plan/approval/execution
+        authority boundary.  It never changes run state or the plan hash.
+        """
+        claim_token = uuid.uuid4().hex
+        with self.db.transaction() as connection:
+            run = self._load_run(connection, run_id)
+            existing = connection.execute(
+                "SELECT proposal_id, decision FROM llm_proposals WHERE run_id = ?", (run_id,)
+            ).fetchone()
+            if existing is not None and existing["decision"] != "UNAVAILABLE":
+                return self.get_run(run_id)
+            if run.status != "PENDING_APPROVAL":
+                raise state_conflict(run_id, run.status, "LLM 제안은 근거 통과 후 승인 전에만 요청할 수 있습니다.")
+            plan = self._load_plan(connection, run_id)
+            records = self._load_evidence(connection, run_id)
+            if plan is None:
+                raise AppError("E_STATE_CONFLICT", "근거 게이트를 통과한 계획이 없어 LLM 제안을 만들 수 없습니다.", 409, run_id=run_id, server_state=run.status)
+            self._revalidate_for_action(run, plan, records)
+            plan_payload = self._safe_json(plan.plan_json, None)
+            allowed_ids = set((plan_payload or {}).get("required_evidence_ids") or [])
+            evidence = [record for record in records if record.document_id in allowed_ids and record.citation_valid and record.source_tier == "public_summary"]
+            if not allowed_ids or {record.document_id for record in evidence} != allowed_ids:
+                raise AppError("E_EVIDENCE_STALE", "LLM 전송 전 유효한 공개 근거를 다시 확인하지 못했습니다.", 409, run_id=run_id, server_state=run.status)
+            claim = connection.execute("SELECT 1 FROM llm_proposal_inflight WHERE run_id = ?", (run_id,)).fetchone()
+            if claim is not None:
+                raise AppError("E_LLM_IN_FLIGHT", "이미 이 요청의 LLM 제안이 생성 중입니다.", 409, run_id=run_id, server_state=run.status)
+            connection.execute("INSERT INTO llm_proposal_inflight (run_id, claim_token, started_at) VALUES (?, ?, ?)",
+                               (run_id, claim_token, self._iso(self.settings.now())))
+
+        try:
+            result: ProposalResult = self.llm_provider.propose(run.user_request, evidence)
+            now_iso = self._iso(self.settings.now())
+            self._save_llm_proposal(run_id, claim_token, result, evidence, now_iso)
+        finally:
+            with self.db.transaction() as connection:
+                connection.execute("DELETE FROM llm_proposal_inflight WHERE run_id = ? AND claim_token = ?", (run_id, claim_token))
+        return self.get_run(run_id)
+
+    def _save_llm_proposal(self, run_id: str, claim_token: str, result: ProposalResult, evidence: list[EvidenceRecord], now_iso: str) -> None:
+        with self.db.transaction() as connection:
+            current = self._load_run(connection, run_id)
+            if current.status != "PENDING_APPROVAL":
+                raise state_conflict(run_id, current.status, "제안 생성 중 승인 상태가 바뀌어 결과를 저장하지 않았습니다.")
+            claim = connection.execute("SELECT claim_token FROM llm_proposal_inflight WHERE run_id = ?", (run_id,)).fetchone()
+            if claim is None or claim["claim_token"] != claim_token:
+                raise AppError("E_LLM_CLAIM_LOST", "제안 요청의 소유권이 만료되어 결과를 저장하지 않았습니다.", 409, run_id=run_id)
+            current_plan = self._load_plan(connection, run_id)
+            if current_plan is None:
+                raise AppError("E_EVIDENCE_STALE", "제안 생성 중 계획이 사라졌습니다.", 409, run_id=run_id, server_state=current.status)
+            self._revalidate_for_action(current, current_plan, self._load_evidence(connection, run_id))
+            exists = connection.execute("SELECT proposal_id, decision FROM llm_proposals WHERE run_id = ?", (run_id,)).fetchone()
+            if exists is None or exists["decision"] == "UNAVAILABLE":
+                connection.execute(
+                    """
+                    INSERT INTO llm_proposals (
+                        run_id, provider, model, decision, hold_reason, result_json,
+                        input_sha256, output_sha256, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(run_id) DO UPDATE SET
+                        provider=excluded.provider, model=excluded.model, decision=excluded.decision,
+                        hold_reason=excluded.hold_reason, result_json=excluded.result_json,
+                        input_sha256=excluded.input_sha256, output_sha256=excluded.output_sha256,
+                        created_at=excluded.created_at
+                    """,
+                    (
+                        run_id,
+                        result.provider,
+                        result.model,
+                        result.decision,
+                        result.hold_reason,
+                        canonical_json(result.proposal) if result.proposal else None,
+                        result.input_sha256,
+                        result.output_sha256,
+                        now_iso,
+                    ),
+                )
+                self._append_event(
+                    connection,
+                    run_id,
+                    f"LLM_PROPOSAL_{result.decision}",
+                    {
+                        "provider": result.provider,
+                        "model": result.model,
+                        "decision": result.decision,
+                        "hold_reason": result.hold_reason,
+                        "evidence_ids": [record.document_id for record in evidence],
+                        "input_sha256": result.input_sha256,
+                        "output_sha256": result.output_sha256,
+                        "authority_note": "LLM 제안은 plan, approval, execution 권한이 없습니다.",
+                    },
+                    now_iso,
+                )
 
     # -- execution ----------------------------------------------------------
 
@@ -553,6 +817,7 @@ class WorkflowService:
                         plan,
                         self._load_evidence(connection, run_id),
                     )
+                    self._require_conflict_review(connection, run)
                     self._transition(
                         connection,
                         run_id,
@@ -581,6 +846,7 @@ class WorkflowService:
 
         assert plan_payload is not None
         first = self._attempt(plan_payload, run_id, attempt=1, idempotency_key=key)
+        retry_allowed = False
         now_iso = self._iso(self.settings.now())
         with self.db.transaction() as connection:
             self._insert_execution(connection, run_id, key, first, now_iso)
@@ -625,29 +891,20 @@ class WorkflowService:
                     now_iso,
                 )
                 if max_attempts >= 2:
-                    self._transition(
-                        connection,
-                        run_id,
-                        "FAILED",
-                        "RETRYING",
-                        now_iso,
-                        reason="automatic_retry_policy",
-                    )
-                    self._append_event(
-                        connection,
-                        run_id,
-                        "RETRY_SCHEDULED",
-                        {
-                            "idempotency_key": key,
-                            "next_attempt": 2,
-                            "max_attempts": max_attempts,
-                        },
-                        now_iso,
-                    )
+                    current = self._load_run(connection, run_id)
+                    try:
+                        self._revalidate_for_action(current, self._load_plan(connection, run_id), self._load_evidence(connection, run_id))
+                        self._require_conflict_review(connection, current)
+                    except AppError as exc:
+                        self._append_event(connection, run_id, "RETRY_BLOCKED", {"reason": exc.code}, now_iso)
+                    else:
+                        self._transition(connection, run_id, "FAILED", "RETRYING", now_iso, reason="automatic_retry_policy")
+                        self._append_event(connection, run_id, "RETRY_SCHEDULED", {"idempotency_key": key, "next_attempt": 2, "max_attempts": max_attempts}, now_iso)
+                        retry_allowed = True
 
         if first.status == "EXECUTED":
             return ExecuteResult(detail=self.get_run(run_id), replayed=False)
-        if max_attempts < 2:
+        if not retry_allowed:
             return ExecuteResult(detail=self.get_run(run_id), replayed=False)
 
         second = self._attempt(plan_payload, run_id, attempt=2, idempotency_key=key)
@@ -789,6 +1046,21 @@ class WorkflowService:
                 run_id=run.run_id,
                 server_state=run.status,
             )
+        if plan_payload.get("goal") != run.user_request:
+            raise AppError(
+                "E_REQUEST_MISMATCH",
+                "저장된 요청이 생성 시점의 계획과 달라 새 요청이 필요합니다.",
+                409,
+                run_id=run.run_id,
+                server_state=run.status,
+            )
+        retrieval_event = next((e for e in events if e.event_type == "EVIDENCE_RETRIEVED"), None)
+        if retrieval_event and AuditLog.payload(retrieval_event).get("manifest_sha256"):
+            with self.db.read() as connection:
+                manifest_row = connection.execute("SELECT * FROM retrieval_manifests WHERE run_id = ?", (run.run_id,)).fetchone()
+            scope = self._conflict_scope_view(run, manifest_row, events, chain.valid)
+            if (scope.get("status") == "STALE" and scope.get("reason") != "anchor_unavailable_or_invalid") or scope.get("reason") == "missing_manifest":
+                raise AppError("E_EVIDENCE_STALE", "검색 및 상충 검사 기록이 변경되었거나 없습니다.", 409, run_id=run.run_id)
         try:
             result, stored_tampered = self.gate.revalidate(
                 run.run_id,
@@ -1098,6 +1370,17 @@ class WorkflowService:
             (run_id,),
         ).fetchall()
         return [self._row_to_execution(row) for row in rows]
+
+    @staticmethod
+    def _proposal_dict(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "provider": str(row["provider"]),
+            "model": str(row["model"]),
+            "decision": str(row["decision"]),
+            "hold_reason": row["hold_reason"],
+            "proposal": WorkflowService._safe_json(row["result_json"], None),
+            "created_at": str(row["created_at"]),
+        }
 
     @staticmethod
     def _row_to_run(row: sqlite3.Row) -> RunRecord:

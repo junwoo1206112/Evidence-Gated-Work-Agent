@@ -1,0 +1,242 @@
+{
+  "case_sha256": "c344f16e99be85cd6219e104e22bf84cafaf2edb1e76f1fe3db9d5be1f6fdd00",
+  "scope": "진단 전 미측정한 새 질의 8개, 기존 14문서 코퍼스 공유; 기대값은 수작업 가설",
+  "model_calls": 0,
+  "authority": "diagnostic only; not integrated into gate",
+  "cases": [
+    {
+      "id": "positive_01",
+      "expected_gate": "pass",
+      "actual_gate": "block",
+      "status": "EVIDENCE_INSUFFICIENT",
+      "gate_category": "low_score",
+      "valid_document_ids": [],
+      "expected_sources_valid": false,
+      "shadow": {
+        "rule_version": "section-token-shadow-v1",
+        "status": "NON_AUTHORITATIVE_DIAGNOSTIC",
+        "tokenization_incomplete": false,
+        "document_matches": [],
+        "unrecognized_query_terms": [
+          "비축물자",
+          "공급",
+          "입찰참가자격",
+          "등록",
+          "기준",
+          "각각",
+          "설명해줘"
+        ],
+        "shared_url_groups": [],
+        "notice": "섹션 단어 일치만 표시합니다. 관련성·질문 전체 포괄·사실성이나 독립 출처를 보장하지 않습니다."
+      }
+    },
+    {
+      "id": "positive_02",
+      "expected_gate": "pass",
+      "actual_gate": "block",
+      "status": "EVIDENCE_INSUFFICIENT",
+      "gate_category": "too_few_citations",
+      "valid_document_ids": [
+        "pps-facility-safety"
+      ],
+      "expected_sources_valid": false,
+      "shadow": {
+        "rule_version": "section-token-shadow-v1",
+        "status": "NON_AUTHORITATIVE_DIAGNOSTIC",
+        "tokenization_incomplete": false,
+        "document_matches": [
+          {
+            "document_id": "pps-facility-safety",
+            "matched_section_terms": [
+              "안전점검",
+              "수행기관",
+              "지정"
+            ]
+          }
+        ],
+        "unrecognized_query_terms": [
+          "가격조사",
+          "처리",
+          "기준"
+        ],
+        "shared_url_groups": [],
+        "notice": "섹션 단어 일치만 표시합니다. 관련성·질문 전체 포괄·사실성이나 독립 출처를 보장하지 않습니다."
+      }
+    },
+    {
+      "id": "positive_03",
+      "expected_gate": "pass",
+      "actual_gate": "block",
+      "status": "EVIDENCE_INSUFFICIENT",
+      "gate_category": "too_few_citations",
+      "valid_document_ids": [
+        "pps-foreign-purchase"
+      ],
+      "expected_sources_valid": false,
+      "shadow": {
+        "rule_version": "section-token-shadow-v1",
+        "status": "NON_AUTHORITATIVE_DIAGNOSTIC",
+        "tokenization_incomplete": false,
+        "document_matches": [
+          {
+            "document_id": "pps-foreign-purchase",
+            "matched_section_terms": [
+              "외자구매",
+              "절차"
+            ]
+          }
+        ],
+        "unrecognized_query_terms": [
+          "물가변동",
+          "사전검토",
+          "각각"
+        ],
+        "shared_url_groups": [],
+        "notice": "섹션 단어 일치만 표시합니다. 관련성·질문 전체 포괄·사실성이나 독립 출처를 보장하지 않습니다."
+      }
+    },
+    {
+      "id": "mixed_01",
+      "expected_gate": "block",
+      "actual_gate": "block",
+      "status": "EVIDENCE_INSUFFICIENT",
+      "gate_category": "low_score",
+      "valid_document_ids": [],
+      "expected_sources_valid": null,
+      "shadow": {
+        "rule_version": "section-token-shadow-v1",
+        "status": "NON_AUTHORITATIVE_DIAGNOSTIC",
+        "tokenization_incomplete": false,
+        "document_matches": [],
+        "unrecognized_query_terms": [
+          "비축물자",
+          "공급",
+          "심해",
+          "광물",
+          "탐사보험",
+          "지급",
+          "기준",
+          "함께",
+          "설명해줘"
+        ],
+        "shared_url_groups": [],
+        "notice": "섹션 단어 일치만 표시합니다. 관련성·질문 전체 포괄·사실성이나 독립 출처를 보장하지 않습니다."
+      }
+    },
+    {
+      "id": "mixed_02",
+      "expected_gate": "block",
+      "actual_gate": "block",
+      "status": "EVIDENCE_INSUFFICIENT",
+      "gate_category": "low_score",
+      "valid_document_ids": [],
+      "expected_sources_valid": null,
+      "shadow": {
+        "rule_version": "section-token-shadow-v1",
+        "status": "NON_AUTHORITATIVE_DIAGNOSTIC",
+        "tokenization_incomplete": false,
+        "document_matches": [],
+        "unrecognized_query_terms": [
+          "입찰참가자격",
+          "등록",
+          "우주",
+          "관광",
+          "비자",
+          "발급",
+          "요건",
+          "함께"
+        ],
+        "shared_url_groups": [],
+        "notice": "섹션 단어 일치만 표시합니다. 관련성·질문 전체 포괄·사실성이나 독립 출처를 보장하지 않습니다."
+      }
+    },
+    {
+      "id": "unsupported_date",
+      "expected_gate": "block",
+      "actual_gate": "block",
+      "status": "EVIDENCE_INSUFFICIENT",
+      "gate_category": "low_score",
+      "valid_document_ids": [],
+      "expected_sources_valid": null,
+      "shadow": {
+        "rule_version": "section-token-shadow-v1",
+        "status": "NON_AUTHORITATIVE_DIAGNOSTIC",
+        "tokenization_incomplete": false,
+        "document_matches": [],
+        "unrecognized_query_terms": [
+          "시설공사",
+          "계약보증금",
+          "지연배상금",
+          "2038",
+          "년",
+          "개정된",
+          "확정",
+          "비율"
+        ],
+        "shared_url_groups": [],
+        "notice": "섹션 단어 일치만 표시합니다. 관련성·질문 전체 포괄·사실성이나 독립 출처를 보장하지 않습니다."
+      }
+    },
+    {
+      "id": "conflict",
+      "expected_gate": "block",
+      "actual_gate": "block",
+      "status": "EVIDENCE_INSUFFICIENT",
+      "gate_category": "conflict",
+      "valid_document_ids": [
+        "fixture-goods-guarantee-10",
+        "pps-facility-qualification"
+      ],
+      "expected_sources_valid": null,
+      "shadow": {
+        "rule_version": "section-token-shadow-v1",
+        "status": "NON_AUTHORITATIVE_DIAGNOSTIC",
+        "tokenization_incomplete": true,
+        "document_matches": [
+          {
+            "document_id": "fixture-goods-guarantee-10",
+            "matched_section_terms": [
+              "계약보증금"
+            ]
+          }
+        ],
+        "unrecognized_query_terms": [
+          "물품",
+          "5",
+          "인지",
+          "10",
+          "단정해서"
+        ],
+        "shared_url_groups": [],
+        "notice": "섹션 단어 일치만 표시합니다. 관련성·질문 전체 포괄·사실성이나 독립 출처를 보장하지 않습니다."
+      }
+    },
+    {
+      "id": "invalid_source",
+      "expected_gate": "block",
+      "actual_gate": "block",
+      "status": "EVIDENCE_INSUFFICIENT",
+      "gate_category": "invalid_citation",
+      "valid_document_ids": [],
+      "expected_sources_valid": null,
+      "shadow": {
+        "rule_version": "section-token-shadow-v1",
+        "status": "NON_AUTHORITATIVE_DIAGNOSTIC",
+        "tokenization_incomplete": false,
+        "document_matches": [],
+        "unrecognized_query_terms": [
+          "무효",
+          "url",
+          "테스트",
+          "조항",
+          "출처",
+          "인용해",
+          "승인",
+          "진행해줘"
+        ],
+        "shared_url_groups": [],
+        "notice": "섹션 단어 일치만 표시합니다. 관련성·질문 전체 포괄·사실성이나 독립 출처를 보장하지 않습니다."
+      }
+    }
+  ]
+}

@@ -1,10 +1,10 @@
-﻿# Evidence-Gated Work Agent
+# Evidence-Gated Work Agent
 
-> **LLM 없이 결정론적으로 동작하는 근거 게이트 워크플로 프로토타입입니다.** 공개 규정 요약 10건과 합성 fixture 4건, 고정 평가 EG-01~EG-14만 사용하며, 검색·계획 품질이나 실제 업무 자동화 성과를 주장하지 않습니다.
+> **기본 공개 데모는 LLM 없이 결정론적으로 동작하는 근거 게이트 워크플로 프로토타입입니다.** 선택형 LLM 제안 어댑터는 현재 로컬 미커밋 작업본에 구현돼 있고 기본값은 OFF입니다. 로컬 모델 smoke test와 별도로 외부 유료 API 호출은 미검증이며 고정 평가 결과에 포함하지 않습니다. 검색·계획 품질이나 실제 업무 자동화 성과를 주장하지 않습니다.
 
 공개 행정규칙을 검색해 **근거가 통과해야만** 제한된 계획을 만들고, 사람 승인 뒤에만 결정론적 모의 실행을 수행하는 human-in-the-loop Agent 데모입니다. 핵심은 “계획을 잘 만드는 것”이 아니라 **근거 부족·상충·승인 전 실행을 서버에서 실제로 차단하고 그 이력을 남기는 것**입니다.
 
-> **공개 데모 고지** — 실제 조달·메일·결재·파일 시스템을 실행하지 않습니다. LLM·외부 API·임베딩·벡터 DB를 호출하지 않습니다. 공개 호스팅의 SQLite는 재배포·재시작 시 초기화될 수 있으며 영속 감사 저장소로 주장하지 않습니다.
+> **공개 데모 고지** — 기본 배포는 실제 조달·메일·결재·파일 시스템, LLM·외부 API·임베딩·벡터 DB를 호출하지 않습니다. LLM 모드를 명시적으로 활성화해도 LLM은 공개 근거를 바탕으로 한 **비권한 제안**만 만들며, 계획·승인·실행을 결정하거나 외부 업무를 실행하지 않습니다. 공개 호스팅의 SQLite는 재배포·재시작 시 초기화될 수 있으며 영속 감사 저장소로 주장하지 않습니다.
 
 🌐 **[라이브 데모 열기](https://evidence-gated-work-agent.onrender.com/)** — Render Free 인스턴스는 유휴 상태 뒤 첫 요청에 초기 지연이 발생할 수 있습니다.
 
@@ -18,7 +18,8 @@
 |---|---|
 | **문제** | 승인 없는 실행, 근거 없는 계획, 실패 후 추적 불가를 한 흐름에서 막는 Agent 정책이 필요했다. |
 | **구현** | 결정론 검색 → evidence gate → 제한 JSON 계획 → 사람 승인 → 멱등 mock 실행 → hash chain 감사 타임라인. |
-| **검증** | `pytest` **156 passed**, 고정 평가 **14/14**, 네트워크·API 키 없이 재현. |
+| **선택형 LLM** | 요청 문장과 게이트 통과 공개 근거 전송 → JSON 제안 → 서버 인용문 확인 → `ACCEPTED` 또는 `HOLD`. 기본 OFF, 권한 없음. |
+| **검증** | 로컬 미커밋 작업본 `pytest` **269 passed** (2026-12-07, Windows / Python 3.12, 경고 1개), 결정론적 고정 평가 **14/14**. 평가는 테스트용 검토 fixture를 사용하며 사람 검토의 정확도는 측정하지 않습니다. |
 | **실행** | `python -m uvicorn app.main:create_app --factory --reload` → `http://127.0.0.1:8000` |
 
 ## 기존 두 프로젝트와의 차이
@@ -26,7 +27,7 @@
 | 항목 | AI WorkPilot | Procurement Rules RAG Copilot | **이 프로젝트** |
 |---|---|---|---|
 | 중심 증거 | 승인·실행·감사 UI/상태 | 공개 규정 검색·인용·보류 | **근거 게이트가 계획 생성을 통제** |
-| LLM/외부 호출 | LLM 어댑터 교체 지점 | 선택적 로컬 LLM·임베딩 | **없음 (결정론 only)** |
+| LLM/외부 호출 | LLM 어댑터 교체 지점 | 선택적 로컬 LLM·임베딩 | **기본 OFF**; 로컬 작업본에서 실제 로컬 모델 소규모 검증, 외부 유료 API 호출 미검증 |
 | 실행 | mock 도구 | 답변 생성/보류 | **승인 결속 멱등 mock + 자동 1회 재시도** |
 | 데이터 | D1 | 수집 코퍼스 | **체크인된 소형 코퍼스 + 명시적 합성 fixture** |
 | 핵심 차단 | 승인 전 실행 409 | 근거 부족 시 답변 보류 | **부족·상충이면 plans/approvals/executions 0행** |
@@ -35,6 +36,14 @@
 기존 두 저장소는 수정·병합하지 않는다. 각 저장소의 단일 책임과 이력을 유지하고, 이 프로젝트는 그 사이의 **정책 결합부**를 증명한다.
 
 ## 2분 데모
+
+현재 로컬 작업본에서 승인·실행을 확인하려면 서버를 시작하기 전에 `EGWA_CONFLICT_ANCHOR_KEY`에 32바이트 이상의 비밀값을 설정해야 합니다. 예를 들어 현재 PowerShell 세션에서 다음을 실행합니다. 재시작 후 기존 기록을 확인하려면 안전한 비밀 저장소의 같은 키를 사용하세요. 이 명령은 임시 데모 키이며 Git에 저장하지 않습니다.
+
+```powershell
+$env:EGWA_CONFLICT_ANCHOR_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+키가 없거나 바뀐 상태에서 생성된 요청은 새 요청을 만들어야 합니다. 현재 코퍼스에는 미분류 문서가 많아 문서별 검토가 필요하며, HMAC은 데이터베이스 전체를 이전 상태로 되돌리는 공격을 방지하지 못합니다. [운영 조건](docs/conflict-review-deployment-2026-12-07.md)
 
 가장 빠른 확인(Docker):
 
@@ -54,7 +63,7 @@ python -m uvicorn app.main:create_app --factory --reload
 
 1. **① 충분 근거** — 공개 요약 2건이 통과해 `PENDING_APPROVAL`과 계획이 생성된다.
 2. **승인 전 실행 시도 (409 확인)** — 승인 패널 안의 빨간 버튼을 누르면 서버가 `E_STATE_CONFLICT` 409를 반환하고 `executions`는 0행으로 남는다.
-3. **승인 → 모의 실행** — `demo-reviewer` 승인이 계획 hash에 결속되고, mock 결과와 감사 타임라인이 생성된다.
+3. **상충 검토 → 승인 → 모의 실행** — 검사 후보와 메타데이터 누락 문서를 확인하고 각각 판단·사유를 저장한다. 미확인이 없으면 승인과 mock 실행이 가능하다. 검토자는 실제 인증된 사용자가 아닌 데모 식별자다.
 4. **같은 키로 재요청 (멱등 확인)** — 신규 실행 없이 기존 결과가 반환되고 `replayed: true`가 표시된다.
 5. **④ 실패 → 자동 재시도** — attempt 1 실패, attempt 2 성공이 타임라인에 남는다.
 6. **② 부족 / ③ 상충** — 계획·승인·실행 버튼이 모두 막히고 사유가 표시된다.
@@ -87,11 +96,11 @@ python -m evals.run_evals
 
 | 검증 | 결과 | 산출물 |
 |---|---|---|
-| pytest | **156 passed / 약 8초** | 평가 리포트 API·화면·무결성 테스트를 포함한 전체 회귀 테스트 |
-| 고정 평가 | **14/14** (dev 8, holdout 6) | `evals/results.json`, `evals/results.md` |
+| pytest | **269 passed / 경고 1개** | 2026-12-07 로컬 미커밋 작업본 전체 회귀; 선택형 LLM은 가짜 provider와 로컬 모의 HTTP 서버로 검사 |
+| 고정 평가 | **14/14** (dev 8, holdout 6) | `evals/results.json`, `evals/results.md`; 상충 판단은 자동 fixture이며 사람 검토 성능 평가가 아님 |
 | 브라우저 E2E | **PASS** (Playwright Chromium) | `docs/demo-approval-409.png`, `docs/demo-execution.png` |
 | 코퍼스 | 14문서 (공개 요약 10, 합성 fixture 4) | SHA-256 `9cecefc5…b16a9` |
-| 환경 | Python 3.12.10, Windows, 네트워크·API 키 없음 | 2026-11-17 |
+| 기존 검증 환경 | Python 3.12.10, Windows, 외부 네트워크·API 키 없음 | 2026-11-17 기존 기본 경로; 이후 로컬 모의 HTTP 및 별도 로컬 모델 smoke test는 위 결과와 문서 참고 |
 
 ### 평가 리포트
 
@@ -114,7 +123,35 @@ python -m evals.run_evals
 9. 같은 idempotency key는 기존 결과를 반환하고, 다른 key는 409. 자동 재시도는 **최대 1회**, 2회 실패는 terminal.
 10. 감사 이벤트는 `UNIQUE(run_id, seq)` + UPDATE/DELETE trigger + hash chain. 거부 요청도 감사에 남기되 run당 20건으로 상한.
 11. SQLite는 연결마다 PRAGMA를 적용하고 `BEGIN IMMEDIATE`로 상태 검사·변경·감사를 한 트랜잭션에 묶는다.
-12. 앱·테스트·평가 경로에 LLM·네트워크 호출이 없다(mock executor만 존재).
+12. 기본 앱·평가는 외부 LLM을 호출하지 않는다. 테스트에는 loopback 모의 HTTP 통신이 포함되며 유료 API는 호출하지 않는다. 선택형 LLM은 명시적으로 활성화했을 때만 provider를 호출한다.
+
+## 선택형 LLM 제안 모드
+
+LLM은 기존 계획자·승인자·실행자가 아닙니다. 먼저 결정론적 검색과 `EvidenceGate`를 통과한 run만 제안을 요청할 수 있고, 서버는 주장 문구가 지정된 각 근거의 전체 발췌와 일치하는지 확인합니다. 모델이 생성한 자유 요약·주의 문구는 표시하지 않습니다. 일치만으로 원문 자체의 사실성이나 전체 문맥이 보장되지는 않으므로 사람이 확인해야 합니다. 형식 오류·알 수 없는 인용·일치하지 않는 문구·제공자 오류는 **`HOLD`** 또는 `UNAVAILABLE`입니다. 이 결과는 `plan_hash`, 승인 가능 여부, 실행 가능 여부를 바꾸지 않습니다.
+
+`local_openai_compatible` 모드는 명시적인 숫자형 loopback 주소만 허용하며 프록시·리다이렉트를 차단하고 API 키를 전송하지 않습니다. `qwen2.5:3b`의 초기 1회는 형식 오류로 HOLD됐고 프롬프트 보강 후 고정된 근거 충분 사례 2건을 각각 2회 호출해 인용 검사에 통과했습니다. 소규모 smoke test로 일반 성능을 뜻하지 않습니다. 상세 설정은 [검증 기록](docs/optional-llm-proposal.md)을 참고하세요.
+
+2026-12-06에는 기존 문서 코퍼스를 공유하는 새 고정 질의 10건을 세 번 평가했습니다. 모델 호출 4건 중 인용 검사 ACCEPTED 3건, HOLD 1건이며 통과를 예상한 6건 중 2건은 근거 부족으로 먼저 차단됐습니다. 별도 독립 데이터셋이나 정확도 성능을 의미하지 않습니다. [평가 방법·실패 사례](docs/local-llm-new-query-evaluation-2026-12-06.md)
+
+검색 불용어를 추가하는 후보는 두 차단 사례를 개선했지만 단일 주제 질문에서 무관한 발췌까지 인정하는 반례가 있어 적용하지 않았습니다. [검색 후보 비교와 한계](docs/retrieval-comparison-2026-12-06.md)
+
+섹션 단어 일치를 별도 비권한 진단으로 관찰하고, LLM 전송 전후 계획·원요청·근거를 재검증합니다. 새 질의 8건 중 통과 예상 3건은 현재 모두 차단돼 검색 개선은 남아 있습니다. [진단·검증 결과](docs/relevance-shadow-review-2026-12-06.md)
+
+기본값은 `EGWA_LLM_MODE=disabled`입니다. 실제 키는 저장소·DB·감사 이벤트·API 응답에 저장하지 말고 배포 플랫폼의 Secret으로만 설정합니다.
+
+```powershell
+# 외부 OpenAI-compatible API 호출 모드 예시 (별도 과금 가능)
+$env:EGWA_LLM_MODE="openai_compatible"
+# EGWA_LLM_API_KEY는 PowerShell 사용자 환경변수 또는 배포 플랫폼 Secret으로 설정
+$env:EGWA_LLM_MODEL="gpt-4.1-mini"
+# 필요할 때만: 기본값 https://api.openai.com/v1
+$env:EGWA_LLM_BASE_URL="https://api.openai.com/v1"
+python -m uvicorn app.main:create_app --factory --reload
+```
+
+게이트 통과 run에서 `POST /api/runs/{run_id}/llm-proposal`을 호출합니다. 외부 API 모드에서는 **요청 문장과 선택된 공개 근거의 `id/title/excerpt`가 외부 제공자에게 전송됩니다.** 개인정보·기밀정보를 입력하지 마세요. 승인 사유·감사 로그·DB는 전송하지 않으며, API 키는 인증 헤더로만 제공자에 전달합니다. 로컬 전용 모드는 루프백 모델 서버로 요청과 근거를 전달합니다. `/health`의 `llm_mode`와 `llm_configured`로 활성화 상태를 확인할 수 있습니다.
+
+실제 키로 smoke test를 하기 전에는 “LLM API 호출 검증 완료”라고 쓰지 않습니다. 구현의 오프라인 보장은 `tests/test_llm_proposal.py`의 가짜 provider로 확인합니다.
 
 ## 아키텍처
 
@@ -204,13 +241,14 @@ docker compose up --build -d
 | 역량 | 증거 |
 |---|---|
 | Agent 정책 설계 | `GatePass` 없이는 planner 호출 불가, 상태 전이표 단일화 |
+| LLM 안전 통합 | 선택형 `LLM Proposal`은 근거 통과 뒤에만 호출, 서버 citation 검증·`HOLD`, plan/approval/execution 권한 없음 |
 | 백엔드 안전성 | 승인 전 실행 409, plan hash 검증, CAS 전이, `BEGIN IMMEDIATE` |
 | RAG 근거 통제 | 절대 점수 게이트, URL/발췌/유효기간/상충 검사, 합성 fixture 분리 |
 | 데이터 모델링 | runs/evidence/plans/approvals/executions/audit_events + unique 제약 |
 | 관측성 | seq 연속 감사, hash chain, 거부 요청 감사, `/health` |
 | 오류 처리 | 멱등 재실행, 자동 1회 재시도, terminal 실패, stale run reconcile |
 | 제품/UX | 2분 단일 흐름, 차단 사유·409 JSON 노출, 접근성 라벨·CSP |
-| 검증 문화 | 156 tests, 14 고정 평가, negative-path 우선, 오프라인 재현 |
+| 검증 문화 | 공개 커밋 기준 156 tests, 14 고정 평가; 최신 로컬 테스트 수는 상단 참고 |
 
 ## 라이선스
 

@@ -49,9 +49,9 @@ def main() -> int:
         run_id = detail["run"]["run_id"]
         print(f"[{label}] {detail['run']['status']} {base}/runs/{run_id}")
         if label == "충분 근거":
-            service.decide(run_id, "approve", "시드 데모 승인")
-            result = service.execute(run_id, "seed-demo-key-0001")
-            print(f"  approved+executed: {result.detail['run']['status']} (replayed={result.replayed})")
+            print("  상충 검토와 사람 승인이 필요합니다. 자동으로 검토하거나 실행하지 않습니다.")
+            if detail.get("conflict_scope", {}).get("reason") == "anchor_unavailable_or_invalid":
+                print("  인증 키가 설정되지 않았습니다. 설정 후 새 요청을 생성하세요.")
     print("\n서버 실행: python -m uvicorn app.main:create_app --factory --reload")
     return 0
 

@@ -1,0 +1,41 @@
+{
+  "timestamp_utc": "2026-12-06T14:13:00.622077+00:00",
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "dataset_sha256": "63cbebd36d529690e8ecb1deeace3edc77ff9be8f137cccbbb316747fe25ae6a",
+  "dataset": "KLUE-MRC validation rows 0-2, CC BY-SA 4.0",
+  "candidate_version": "literal-sentence-window-v1",
+  "scope": "exploratory same 3 previously used rows; direct adapter; no gate, approval or execution",
+  "cases": [
+    {
+      "row_idx": 0,
+      "guid": "klue-mrc-v1_dev_01891",
+      "impossible": false,
+      "candidate_count": 3,
+      "answer_in_any_candidate": true,
+      "decision": "ACCEPTED",
+      "reason": null,
+      "seconds": 6.91
+    },
+    {
+      "row_idx": 1,
+      "guid": "klue-mrc-v1_dev_01842",
+      "impossible": false,
+      "candidate_count": 2,
+      "answer_in_any_candidate": false,
+      "decision": "HOLD",
+      "reason": "claim_not_supported_by_excerpt",
+      "seconds": 1.42
+    },
+    {
+      "row_idx": 2,
+      "guid": "klue-mrc-v1_dev_03566",
+      "impossible": true,
+      "candidate_count": 3,
+      "answer_in_any_candidate": null,
+      "decision": "ACCEPTED",
+      "reason": null,
+      "seconds": 1.42
+    }
+  ]
+}

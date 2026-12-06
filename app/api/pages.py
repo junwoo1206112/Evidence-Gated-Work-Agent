@@ -8,6 +8,7 @@ from fastapi.templating import Jinja2Templates
 
 from app.errors import AppError
 from app.services.evaluation_report import build_evaluation_report
+from app.services.llm_proposal import local_endpoint_valid
 from app.version import APP_NAME, APP_VERSION, DEMO_NOTICE, HONEST_FRAMING
 
 router = APIRouter(tags=["pages"])
@@ -83,6 +84,8 @@ def health(request: Request):
     db_health = request.app.state.db.health()
     corpus = request.app.state.corpus
     settings = request.app.state.settings
+    local_configured = settings.llm_mode == "local_openai_compatible" and local_endpoint_valid(settings.llm_base_url)
+    remote_configured = settings.llm_mode == "openai_compatible" and bool(settings.llm_api_key)
     healthy = bool(db_health.get("ok")) and len(corpus.documents) >= 5
     body = {
         "status": "ok" if healthy else "degraded",
@@ -97,7 +100,9 @@ def health(request: Request):
             "public_documents": len(corpus.public_documents),
         },
         "gate_config_hash": settings.gate_config_hash(),
-        "llm_calls": False,
-        "network_dependencies": False,
+        "llm_mode": settings.llm_mode,
+        "llm_configured": local_configured or remote_configured,
+        "llm_calls": local_configured or remote_configured,
+        "network_dependencies": remote_configured,
     }
     return JSONResponse(status_code=200 if healthy else 503, content=body)

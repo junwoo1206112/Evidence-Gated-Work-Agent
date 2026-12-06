@@ -11,6 +11,7 @@ from tests.conftest import (
     RETRY_REQUEST,
     SUFFICIENT_REQUEST,
     approve,
+    review_all_clear,
     create_run,
     execute,
     run_id_of,
@@ -30,7 +31,7 @@ def test_sufficient_flow_creates_plan(client) -> None:
     assert data["run"]["status"] == "PENDING_APPROVAL"
     assert data["plan"] is not None
     assert data["gate"]["public_valid_count"] >= 2
-    assert data["capabilities"]["can_approve"] is True
+    assert data["capabilities"]["can_approve"] is False
     assert data["capabilities"]["can_execute"] is False
     assert data["audit_chain"]["valid"] is True
     assert any(event["event_type"] == "PLAN_CREATED" for event in data["audit"])
@@ -90,6 +91,7 @@ def test_execute_before_approval_returns_409(client, service) -> None:
 
 def test_approve_then_execute(client, service) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     approved = approve(client, run_id)
     assert approved.status_code == 200
     assert approved.json()["run"]["status"] == "APPROVED"
@@ -109,6 +111,7 @@ def test_approve_then_execute(client, service) -> None:
 
 def test_fail_once_triggers_automatic_retry(client, service) -> None:
     run_id = run_id_of(create_run(client, RETRY_REQUEST, "fail_once"))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     data = execute(client, run_id).json()
     assert data["run"]["status"] == "EXECUTED"
@@ -119,6 +122,7 @@ def test_fail_once_triggers_automatic_retry(client, service) -> None:
 
 def test_fail_twice_is_terminal_and_same_key_replays_cached_failure(client, service) -> None:
     run_id = run_id_of(create_run(client, RETRY_REQUEST, "fail_twice"))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     data = execute(client, run_id).json()
     assert data["run"]["status"] == "FAILED"
@@ -139,6 +143,7 @@ def test_fail_twice_is_terminal_and_same_key_replays_cached_failure(client, serv
 
 def test_idempotent_replay_returns_cached_result(client, service) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     first = execute(client, run_id, "replay-key-0001")
     assert first.status_code == 200
@@ -155,6 +160,7 @@ def test_idempotent_replay_returns_cached_result(client, service) -> None:
 
 def test_different_key_after_success_is_rejected(client, service) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     assert execute(client, run_id, "first-key-0001").status_code == 200
     response = execute(client, run_id, "second-key-0002")
@@ -165,6 +171,7 @@ def test_different_key_after_success_is_rejected(client, service) -> None:
 
 def test_double_approval_is_rejected(client, service) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     second = approve(client, run_id)
     assert second.status_code == 409
@@ -237,17 +244,19 @@ def test_max_attempts_one_stops_after_first_failure(tmp_path) -> None:
 
     from app.config import Settings
     from app.main import create_app
-    from tests.conftest import CORPUS_PATH
+    from tests.conftest import CORPUS_PATH, TEST_CONFLICT_KEY
 
     settings = Settings(
         db_path=tmp_path / "one-attempt.db",
         corpus_path=CORPUS_PATH,
         rate_limit_per_minute=0,
         max_attempts=1,
+        conflict_anchor_key=TEST_CONFLICT_KEY,
     )
     app = create_app(settings)
     with TestClient(app) as local:
         run_id = run_id_of(create_run(local, RETRY_REQUEST, "fail_once"))
+        review_all_clear(local, run_id)
         assert approve(local, run_id).status_code == 200
         data = execute(local, run_id).json()
         assert data["run"]["status"] == "FAILED"
@@ -269,6 +278,7 @@ def test_reject_then_execute_is_rejected(client, service) -> None:
 
 def test_plan_tampering_is_detected(client, service) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     with service.db.transaction() as connection:
         row = connection.execute("SELECT plan_json FROM plans WHERE run_id = ?", (run_id,)).fetchone()
@@ -289,6 +299,7 @@ def test_plan_tampering_is_detected(client, service) -> None:
 
 def test_evidence_tampering_is_detected(client, service) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     with service.db.transaction() as connection:
         connection.execute(
@@ -303,6 +314,7 @@ def test_evidence_tampering_is_detected(client, service) -> None:
 
 def test_config_hash_change_is_detected(client, service) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     with service.db.transaction() as connection:
         connection.execute("UPDATE runs SET config_hash = 'changed' WHERE run_id = ?", (run_id,))
@@ -313,6 +325,7 @@ def test_config_hash_change_is_detected(client, service) -> None:
 
 def test_corpus_hash_change_is_detected(client, service) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     with service.db.transaction() as connection:
         connection.execute("UPDATE runs SET corpus_sha256 = 'changed' WHERE run_id = ?", (run_id,))
@@ -368,6 +381,7 @@ def test_request_length_limit(client) -> None:
 
 def test_invalid_idempotency_key(client) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     response = execute(client, run_id, "short")
     assert response.status_code == 422
@@ -376,12 +390,13 @@ def test_invalid_idempotency_key(client) -> None:
 
 def test_capabilities_match_state(client) -> None:
     pending = create_run(client).json()
-    assert pending["capabilities"]["can_approve"] is True
+    assert pending["capabilities"]["can_approve"] is False
     assert pending["capabilities"]["can_execute"] is False
     assert pending["capabilities"]["can_replay"] is False
     assert pending["capabilities"]["execution_block_reason"]
 
     run_id = pending["run"]["run_id"]
+    assert review_all_clear(client, run_id).json()["capabilities"]["can_approve"] is True
     approved = approve(client, run_id).json()
     assert approved["capabilities"]["can_approve"] is False
     assert approved["capabilities"]["can_execute"] is True
@@ -394,6 +409,7 @@ def test_capabilities_match_state(client) -> None:
 def test_audit_chain_remains_valid_after_denied_requests(client, service) -> None:
     run_id = run_id_of(create_run(client))
     execute(client, run_id)
+    review_all_clear(client, run_id)
     approve(client, run_id)
     execute(client, run_id, "audit-key-0001")
     assert service.audit.verify_chain(run_id).valid
@@ -413,6 +429,7 @@ def test_no_network_calls_during_full_flow(client, monkeypatch) -> None:
     monkeypatch.setattr(socket.socket, "connect_ex", deny)
     monkeypatch.setattr(socket, "create_connection", deny)
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     assert execute(client, run_id).status_code == 200
 
@@ -424,5 +441,6 @@ def test_approval_and_execution_do_not_rerun_retrieval(client, service, monkeypa
         raise AssertionError("retrieval must not run during approval/execution")
 
     monkeypatch.setattr(service.retriever, "search", deny)
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     assert execute(client, run_id).status_code == 200

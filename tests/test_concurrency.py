@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from fastapi.testclient import TestClient
 
-from tests.conftest import approve, create_run, run_id_of
+from tests.conftest import approve, create_run, run_id_of, review_all_clear
 
 
 def _execute_in_new_client(app, run_id: str, key: str) -> tuple[int, str | None]:
@@ -22,6 +22,7 @@ def _execute_in_new_client(app, run_id: str, key: str) -> tuple[int, str | None]
 
 def test_concurrent_same_key_executes_once(app, client, service, monkeypatch) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
 
     original = service.executor.run
@@ -45,6 +46,7 @@ def test_concurrent_same_key_executes_once(app, client, service, monkeypatch) ->
 
 def test_concurrent_different_keys_executes_once(app, client, service, monkeypatch) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
 
     original = service.executor.run
@@ -69,6 +71,7 @@ def test_concurrent_different_keys_executes_once(app, client, service, monkeypat
 
 def test_concurrent_approval_creates_one_approval(app, client, service) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
 
     def approve_once(_):
         with TestClient(app) as local:

@@ -22,6 +22,8 @@ CASES_PATH = ROOT / "evals" / "cases.json"
 RESULTS_JSON = ROOT / "evals" / "results.json"
 RESULTS_MD = ROOT / "evals" / "results.md"
 FIXED_CLOCK = datetime(2026, 11, 17, 12, 0, 0, tzinfo=timezone.utc)
+# Disposable fixture key; never use in a deployed instance.
+FIXTURE_ANCHOR_KEY = "evaluation-only-not-a-secret-" + "x" * 32
 
 
 def _fixed_clock() -> datetime:
@@ -134,6 +136,7 @@ def run_case(case: dict) -> dict:
             db_path=Path(tmp) / "eval.db",
             corpus_path=ROOT / "data" / "public_corpus" / "documents.json",
             rate_limit_per_minute=0,
+            conflict_anchor_key=FIXTURE_ANCHOR_KEY,
         ).with_clock(_fixed_clock)
         app = create_app(settings)
         try:
@@ -156,6 +159,21 @@ def run_case(case: dict) -> dict:
                         data = response.json() if response.headers.get("content-type", "").startswith("application/json") else None
                         if response.status_code == 201 and data:
                             run_id = data["run"]["run_id"]
+                    elif op == "fixture_conflict_review":
+                        if not run_id:
+                            raise AssertionError("fixture_conflict_review 전에 create가 필요합니다.")
+                        detail = client.get(f"/api/runs/{run_id}").json()
+                        scope = detail["conflict_scope"]
+                        if "required_document_ids" not in scope:
+                            raise AssertionError("fixture 상충 검사 범위를 확인할 수 없습니다.")
+                        # Fixed-suite setup only. These scripted labels do not represent
+                        # independent human review or conflict detection performance.
+                        items = [{"document_id": doc_id, "status": "clear", "reason": "고정 평가용 가상 검토"}
+                                 for doc_id in scope["required_document_ids"]]
+                        response = client.post(f"/api/runs/{run_id}/conflict-review", json={"items": items})
+                        data = response.json()
+                        if response.status_code != 200 or data.get("conflict_scope", {}).get("status") != "REVIEWED":
+                            raise AssertionError("fixture 상충 검토를 완료하지 못했습니다.")
                     elif op in {"approve", "reject"}:
                         if not run_id:
                             raise AssertionError("approve/reject 전에 create가 필요합니다.")
@@ -331,6 +349,7 @@ def _to_markdown(report: dict) -> str:
             "## 해석 한계",
             "",
             "- 이 평가는 LLM 생성 품질이나 실제 조달 정확도를 측정하지 않는다.",
+            "- 상충 검토는 테스트 전용 키와 일괄 fixture 판단으로 설정하며 사람 검토나 상충 탐지 성능이 아니다.",
             "- 검색·게이트·상태 전이·멱등 실행 계약의 회귀 여부만 검증한다.",
             "- 공개 문서 본문은 검토용 요약이며, 합성 fixture는 실제 기준이 아니다.",
         ]

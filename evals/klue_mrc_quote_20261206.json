@@ -1,0 +1,42 @@
+{
+  "date_utc": "2026-12-06T14:06:53.532092+00:00",
+  "dataset": "klue/klue:mrc:validation rows 0-2",
+  "source": "https://huggingface.co/datasets/klue/klue",
+  "license": "CC-BY-SA-4.0",
+  "dataset_response_sha256": "63cbebd36d529690e8ecb1deeace3edc77ff9be8f137cccbbb316747fe25ae6a",
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "cases": [
+    {
+      "row_idx": 0,
+      "guid": "klue-mrc-v1_dev_01891",
+      "impossible": false,
+      "context_chars": 920,
+      "decision": "HOLD",
+      "reason": "claim_not_supported_by_excerpt",
+      "seconds": 15.22,
+      "gold_in_returned_quote": false
+    },
+    {
+      "row_idx": 1,
+      "guid": "klue-mrc-v1_dev_01842",
+      "impossible": false,
+      "context_chars": 731,
+      "decision": "HOLD",
+      "reason": "claim_not_supported_by_excerpt",
+      "seconds": 2.17,
+      "gold_in_returned_quote": false
+    },
+    {
+      "row_idx": 2,
+      "guid": "klue-mrc-v1_dev_03566",
+      "impossible": true,
+      "context_chars": 1128,
+      "decision": "HOLD",
+      "reason": "claim_not_supported_by_excerpt",
+      "seconds": 3.0,
+      "gold_in_returned_quote": false
+    }
+  ],
+  "scope": "3 fixed rows; direct provider; whole-passage quoting; not independent model performance or MRC accuracy"
+}

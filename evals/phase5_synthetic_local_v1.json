@@ -1,0 +1,8 @@
+{
+  "version": "phase5-synthetic-local-v1",
+  "provenance": "Phase 4 가상 도서관 문서에서 추린 고정 사례; 기존 공개 코퍼스와 다르나 독립 검토나 블라인드 아님",
+  "cases": [
+    {"id":"numeric", "request":"도서 연체 요금 기준을 확인해줘", "evidence":[{"document_id":"fee", "title":"가상 도서관 규정", "excerpt":"도서 연체 요금은 하루 100원이며 사전 안내한다."}]},
+    {"id":"negation", "request":"희귀 자료 복사 가능 여부를 확인해줘", "evidence":[{"document_id":"prohibited", "title":"가상 도서관 규정", "excerpt":"희귀 자료 원본은 복사할 수 없으며 열람만 허용한다."}]}
+  ]
+}

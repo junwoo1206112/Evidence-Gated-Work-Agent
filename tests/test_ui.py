@@ -9,7 +9,7 @@ def test_home_page_has_honest_notice_and_presets(client) -> None:
     text = response.text
     assert "실제 조달" in text
     assert "LLM" in text
-    assert "검증: pytest 156" in text
+    assert "평가 리포트" in text
     assert "/docs/verification" in text
     script = client.get("/static/app.js").text
     assert "근거가 부족하면" in script
@@ -82,10 +82,12 @@ def test_benign_markup_is_not_echoed_into_server_html(client) -> None:
 
 
 def test_ui_capabilities_match_api_state(client) -> None:
+    from tests.conftest import review_all_clear
     pending = create_run(client).json()
-    assert pending["capabilities"]["can_approve"] is True
+    assert pending["capabilities"]["can_approve"] is False
     assert pending["capabilities"]["can_execute"] is False
     run_id = pending["run"]["run_id"]
+    review_all_clear(client, run_id)
     approve(client, run_id)
     approved = client.get(f"/api/runs/{run_id}").json()
     assert approved["capabilities"]["can_execute"] is True

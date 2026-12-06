@@ -46,6 +46,17 @@ def main() -> int:
             has=page.get_by_role("heading", name="사람 승인")
         ).first.screenshot(path=str(ARTIFACTS / "01-approval-409.png"))
 
+        # Automated fixture labels exercise the UI; they do not constitute a
+        # human review or establish that a document is conflict-free.
+        scope = page.locator("section.card").filter(has=page.get_by_role("heading", name="상충 검사 범위")).first
+        entries = scope.locator("details")
+        for index in range(entries.count()):
+            entry = entries.nth(index)
+            entry.locator("summary").click()
+            entry.locator("select").select_option("clear")
+            entry.locator("textarea").fill("자동 UI 테스트용 가상 검토")
+        scope.get_by_role("button", name="상충 검토 저장").click()
+        scope.get_by_text("사람 검토 완료").wait_for(timeout=10000)
         page.get_by_role("button", name="승인", exact=True).click()
         page.get_by_text("승인됨").first.wait_for(timeout=10000)
 

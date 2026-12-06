@@ -1,0 +1,16 @@
+{
+  "version": "2026-12-06-v1",
+  "scope": "새 질의, 기존 공개 문서 코퍼스 공유; 일반화 평가 아님",
+  "cases": [
+    {"id":"new_supported_01", "request":"시설공사 계약보증금의 처리 기준과 지연배상금 산정 업무 규정을 검토해줘", "expected_gate":"pass", "expected_sources":["pps-facility-contract-guarantee","pps-facility-contract-delay"]},
+    {"id":"new_supported_02", "request":"시설공사에서 지연배상금과 계약보증금에 관한 기준을 확인해줘", "expected_gate":"pass", "expected_sources":["pps-facility-contract-guarantee","pps-facility-contract-delay"]},
+    {"id":"new_supported_03", "request":"시설공사 계약보증금 및 지연배상금에 관한 조달청 규정 내용을 정리해줘", "expected_gate":"pass", "expected_sources":["pps-facility-contract-guarantee","pps-facility-contract-delay"]},
+    {"id":"new_selected_01", "request":"설계공모 심사 기준과 적격심사 평가 항목을 확인해줘", "expected_gate":"pass", "expected_sources":["pps-design-competition","pps-facility-qualification"]},
+    {"id":"new_selected_02", "request":"가격조사 거래 조건과 물가변동 조정 사전검토를 정리해줘", "expected_gate":"pass", "expected_sources":["pps-price-survey","pps-price-change"]},
+    {"id":"new_selected_03", "request":"비축물자 공급 신청과 안전점검 수행기관 지정 기준을 확인해줘", "expected_gate":"pass", "expected_sources":["pps-stockpile-operation","pps-facility-safety"]},
+    {"id":"new_unsupported_01", "request":"해저 화산 탐사용 잠수정의 보험 약관과 출항 허가 절차를 알려줘", "expected_gate":"block"},
+    {"id":"new_unsupported_02", "request":"국제 우주정거장 우주복 임대와 항공 우주 보험료 기준을 알려줘", "expected_gate":"block"},
+    {"id":"new_unsupported_03", "request":"고래 보호구역 탐험을 위한 생태 관광 허가와 벌금 기준을 알려줘", "expected_gate":"block"},
+    {"id":"new_conflict_01", "request":"물품 계약보증금의 비율이 얼마인지 서로 다른 기준을 비교해줘", "expected_gate":"block"}
+  ]
+}

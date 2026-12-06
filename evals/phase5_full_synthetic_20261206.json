@@ -1,0 +1,29 @@
+{
+  "timestamp_utc": "2026-12-06T10:32:14.229262+00:00",
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "fixture_sha256": "9c7e565fa8cf5fb04fd4e2da7a86983400ccb56535028057146d4139bee8b023",
+  "scope": "isolated synthetic public-tier fixture, not actual public sources; no approval or execution",
+  "cases": [
+    {
+      "id": "supported",
+      "gate_status": "PENDING_APPROVAL",
+      "gate_category": null,
+      "llm_http": 200,
+      "provider_calls": 1,
+      "seconds": 5.73,
+      "decision": "ACCEPTED",
+      "reason": null,
+      "approval_absent": true,
+      "execution_count": 0
+    },
+    {
+      "id": "unsupported",
+      "gate_status": "EVIDENCE_INSUFFICIENT",
+      "gate_category": "no_evidence",
+      "llm_http": 409,
+      "provider_calls": 0,
+      "seconds": 0.0
+    }
+  ]
+}

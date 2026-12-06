@@ -8,6 +8,10 @@ from typing import Callable
 
 from app.textutil import canonical_json, sha256_text
 
+# Bump this whenever authorization-relevant gate or retrieval semantics change.
+# Changing it intentionally invalidates previously created runs.
+GATE_POLICY_REVISION = "evidence-gate-v1"
+
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
@@ -36,6 +40,12 @@ class Settings:
     trust_proxy_headers: bool = False
     max_body_bytes: int = 8192
     demo_reviewer: str = "demo-reviewer"
+    llm_mode: str = "disabled"
+    llm_api_key: str | None = field(default=None, repr=False, compare=False)
+    conflict_anchor_key: str | None = field(default=None, repr=False, compare=False)
+    llm_model: str = "gpt-4.1-mini"
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_timeout_seconds: float = 12.0
     allowed_hosts: tuple[str, ...] = ("law.go.kr", "www.law.go.kr", "example.com")
     clock: Callable[[], datetime] = field(default=utc_now, repr=False, compare=False)
 
@@ -50,6 +60,7 @@ class Settings:
 
     def gate_config_payload(self) -> dict:
         return {
+            "gate_policy_revision": GATE_POLICY_REVISION,
             "min_valid_citations": self.min_valid_citations,
             "min_public_citations": self.min_public_citations,
             "min_citation_score": round(float(self.min_citation_score), 6),
@@ -81,4 +92,10 @@ class Settings:
             rate_limit_per_minute=int(os.environ.get("EGWA_RATE_LIMIT", "60")),
             trust_proxy_headers=os.environ.get("EGWA_TRUST_PROXY", "0").lower() in {"1", "true", "yes"},
             demo_reviewer=os.environ.get("EGWA_REVIEWER", "demo-reviewer"),
+            llm_mode=os.environ.get("EGWA_LLM_MODE", "disabled").strip().lower(),
+            llm_api_key=os.environ.get("EGWA_LLM_API_KEY") or None,
+            conflict_anchor_key=os.environ.get("EGWA_CONFLICT_ANCHOR_KEY") or None,
+            llm_model=os.environ.get("EGWA_LLM_MODEL", "gpt-4.1-mini").strip(),
+            llm_base_url=os.environ.get("EGWA_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
+            llm_timeout_seconds=float(os.environ.get("EGWA_LLM_TIMEOUT_SECONDS", "12")),
         )

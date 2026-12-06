@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from tests.conftest import review_all_clear
+
 import sqlite3
 from datetime import timedelta
 
@@ -104,6 +106,7 @@ def test_count_rows_reports_all_tables(client, service) -> None:
 
 def test_reconcile_interrupted_execution(client, service) -> None:
     run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
     assert approve(client, run_id).status_code == 200
     old = service._iso(service.settings.now() - timedelta(hours=1))
     with service.db.transaction() as connection:

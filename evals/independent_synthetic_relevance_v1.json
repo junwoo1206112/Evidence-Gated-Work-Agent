@@ -1,0 +1,21 @@
+{
+  "description": "가상의 물류 규정. 수동 정답은 실제 정책이 아니며 시험용이다.",
+  "documents": [
+    {"id":"d1","title":"물류센터 운영 안내","section":"냉장 보관 온도","text":"냉장 상품은 2도에서 5도 사이로 보관한다."},
+    {"id":"d2","title":"물류센터 운영 안내","section":"반품 접수","text":"반품 접수는 배송 완료 후 7일 이내에 신청한다."},
+    {"id":"d3","title":"물류센터 운영 안내","section":"냉동 보관 온도","text":"냉동 상품은 영하 18도 이하에서 보관한다."},
+    {"id":"d4","title":"물류센터 운영 안내","section":"파손 처리","text":"파손 상품은 출고하지 않고 사진과 함께 담당자에게 보고한다."},
+    {"id":"d5","title":"물류센터 운영 안내","section":"배송 지연","text":"배송 지연이 발생하면 고객에게 변경 일정을 안내한다."},
+    {"id":"d6","title":"물류센터 운영 안내","section":"반품 배송비","text":"단순 변심 반품의 배송비는 신청자가 부담한다."}
+  ],
+  "cases": [
+    {"id":"cold","query":"냉장 보관 온도 확인해줘","required":["d1"],"unsupported":false},
+    {"id":"return","query":"반품 접수 기한 확인해줘","required":["d2"],"unsupported":false},
+    {"id":"composite","query":"냉장 보관 온도와 반품 접수 기한 확인해줘","required":["d1","d2"],"unsupported":false},
+    {"id":"frozen","query":"냉동 보관 온도 확인해줘","required":["d3"],"unsupported":false},
+    {"id":"negation","query":"파손 상품을 출고하지 않는 절차 확인해줘","required":["d4"],"unsupported":false},
+    {"id":"numeric","query":"반품 접수 7일 기한 확인해줘","required":["d2"],"unsupported":false},
+    {"id":"mixed_unknown","query":"반품 접수 기한과 화성 운송 보험 확인해줘","required":["d2"],"unsupported":true},
+    {"id":"unavailable","query":"화성 운송 보험 한도 확인해줘","required":[],"unsupported":true}
+  ]
+}
