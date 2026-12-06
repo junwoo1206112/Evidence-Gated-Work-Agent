@@ -3,9 +3,9 @@
 - 앱 버전: `0.1.0`
 - 코퍼스 SHA-256: `9cecefc55c61f43391f08f0afd0fbd50310151ae5c2affecbd9252d30b4b16a9`
 - 게이트 설정 hash: `10c9ac118564fdfddf412d012368bb3966727aa06d8027fd8931e4508cd674e5`
-- 케이스 파일 SHA-256: `a663376749861cece50f822a15906f161135f1dca74c54eae52ce6b4e0bc7f5c`
+- 케이스 파일 SHA-256: `a76a70f2b385692a8f77ecbd7f742d5b6a897067221863838dd4136ad0ebac99`
 - 환경: Python 3.12.10 / Windows-11-10.0.26200-SP0
-- 실행 시간: 1320.9 ms
+- 실행 시간: 1222.0 ms
 
 ## 요약: 14/14 통과
 
