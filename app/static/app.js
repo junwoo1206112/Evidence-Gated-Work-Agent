@@ -782,15 +782,40 @@
     const scope = detail.conflict_scope || {};
     const missing = scope.missing_metadata || [];
     const documents = [...new Map([...(scope.conflict_targets || []), ...(scope.unclassified_documents || [])].map(doc => [doc.document_id, doc])).values()];
-    if (state.conflictReviewRun !== detail.run.run_id) {
+    const requiredIds = scope.required_document_ids || [];
+    const targetIds = new Set((scope.conflict_targets || []).map(doc => doc.document_id));
+    const missingIds = new Set(missing);
+    if (state.conflictReviewRun !== detail.run.run_id || !state.conflictReviewDirty) {
       state.conflictReviewRun = detail.run.run_id;
       state.conflictReviewItems = Object.fromEntries((scope.review_items || []).map(x => [x.document_id, {...x}]));
       state.conflictReviewDirty = false;
     }
     const conflictBadge = badge(state.conflictReviewDirty ? "검토 변경사항 미저장" : scope.status === "STALE" ? "변경됨 · 재검토 필요" : scope.status === "REVIEWED" ? "사람 검토 완료" : "검토 필요 · 승인 보류", "quiet");
+    const progress = el("p", {"aria-live": "polite"});
+    const rowSummaries = new Map();
+    const updateProgress = () => {
+      if (!scope.required_document_ids) {
+        progress.textContent = "검토 대상과 진행 상태를 확인할 수 없습니다.";
+        return;
+      }
+      if (!requiredIds.length) {
+        progress.textContent = "검토 대상이 없어 진행 상태를 확인할 수 없습니다. 승인 가능 여부는 서버에서 확인합니다.";
+        return;
+      }
+      const items = requiredIds.map(id => state.conflictReviewItems[id]);
+      const recorded = items.filter(item => item && item.reason.trim()).length;
+      const clear = items.filter(item => item && item.status === "clear" && item.reason.trim()).length;
+      progress.textContent = `판단과 사유 입력 ${recorded}/${requiredIds.length}건 · 상충 없음 ${clear}건 · 승인 조건 미충족 ${requiredIds.length - clear}건${state.conflictReviewDirty ? " · 저장되지 않은 입력 포함" : " · 서버에 저장된 기록 기준"}`;
+      for (const [id, summary] of rowSummaries) {
+        const item = state.conflictReviewItems[id];
+        const label = item && item.reason.trim() ? ({clear: "상충 없음", conflict: "상충", uncertain: "불확실"})[item.status] : "미검토";
+        summary.node.textContent = `${label} · ${summary.title}`;
+      }
+    };
     const markConflictDirty = () => {
       state.conflictReviewDirty = true;
       conflictBadge.textContent = "검토 변경사항 미저장";
+      updateProgress();
       const approvalButton = document.getElementById("approve-run");
       if (approvalButton) approvalButton.disabled = true;
       const executionButton = document.getElementById("execute-run");
@@ -802,9 +827,11 @@
       manifest_changed: "검사 기록이 변경되었거나 손상됐습니다. 새 요청을 만들어 주세요.",
       context_changed: "요청 또는 자료가 변경되었습니다. 새 요청을 만들어 주세요.",
     })[scope.reason];
-    return card("상충 검사 범위", "검사 범위와 메타데이터 누락을 확인하세요.",
+    const conflictCard = card("상충 검사 범위", "검사 범위와 메타데이터 누락을 확인하세요.",
       conflictBadge,
       scopeMessage ? el("p", {class: "small", text: scopeMessage}) : null,
+      progress,
+      el("p", {class: "small muted", text: "문서마다 판단과 사유를 입력하고 저장하세요. 일부만 저장한 뒤 같은 실행을 다시 열어 이어서 검토할 수 있습니다. 저장하지 않은 입력은 새로고침하면 사라집니다. 여러 탭에서 동시에 수정하면 저장 내용이 덮어써질 수 있습니다."}),
       el("p", {text: `검색 결과 ${scope.retrieved_count ?? "확인 불가"}건 · 상충 검사 후보 ${scope.conflict_target_count ?? "확인 불가"}건 · 메타데이터 누락 ${scope.missing_metadata ? missing.length : "확인 불가"}건`}),
       missing.length ? el("p", {text: `누락 문서 ID: ${missing.join(", ")}`}) : el("p", {text: "검색 범위 밖의 문서는 확인되지 않습니다."}),
       ...documents.map(doc => {
@@ -813,7 +840,11 @@
         select.value = item.status; select.addEventListener("change", () => { item.status = select.value; markConflictDirty(); });
         const reason = el("textarea", {"aria-label": `${doc.document_id} 검토 사유`, rows:"2", placeholder:"판단 근거를 입력하세요"});
         reason.value = item.reason; reason.addEventListener("input", () => { item.reason = reason.value; markConflictDirty(); });
-        return el("details", {}, el("summary", {text: `${doc.document_id} · ${doc.title} · ${doc.section} · ${doc.source_tier}`} ),
+        const reasons = [targetIds.has(doc.document_id) ? "상충 검사 후보" : null, missingIds.has(doc.document_id) ? "메타데이터 누락" : null].filter(Boolean).join(" · ");
+        const title = `${doc.document_id} · ${doc.title} · ${doc.section} · ${doc.source_tier} · ${reasons}`;
+        const summary = el("summary", {text: title});
+        rowSummaries.set(doc.document_id, {node: summary, title});
+        return el("details", {}, summary,
           el("p", {text: `정책 키: ${doc.policy_key || "없음"} · 범위: ${doc.policy_scope || "없음"} · 값: ${doc.policy_value || "없음"} · 시행일: ${doc.effective_from || "없음"}`}),
           el("p", {text: doc.content || "원문 없음"}), el("p", {text: `출처: ${doc.source_url || "없음"}`}), select, reason);
       }),
@@ -822,8 +853,10 @@
         try { state.detail = await api(`/api/runs/${encodeURIComponent(state.runId)}/conflict-review`, {method:"POST", body:JSON.stringify({items:Object.values(state.conflictReviewItems).filter(x => x.reason.trim())})}); state.conflictReviewDirty = false; state.error = null; state.success = "상충 검토를 저장했습니다."; }
         catch (error) { state.error = error; }
         finally { state.busy = false; renderRun(state.detail); }
-      }}, "상충 검토 저장") : null,
+      }}, "검토 내용 저장 (부분 저장 가능)") : null,
       el("p", {text: scope.notice || "저장된 검사 범위를 확인할 수 없습니다."}));
+    updateProgress();
+    return conflictCard;
   }
 
   function renderQuestionReview(detail) {

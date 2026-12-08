@@ -50,12 +50,47 @@ def main() -> int:
         # human review or establish that a document is conflict-free.
         scope = page.locator("section.card").filter(has=page.get_by_role("heading", name="상충 검사 범위")).first
         entries = scope.locator("details")
+        total = entries.count()
+        assert total > 1
+        progress = scope.locator('[aria-live="polite"]')
+        assert f"판단과 사유 입력 0/{total}건" in progress.inner_text()
+        first = entries.first
+        first.locator("summary").click()
+        first.locator("select").select_option("clear")
+        first.locator("textarea").fill("자동 UI 테스트용 가상 검토")
+        assert "저장되지 않은 입력 포함" in progress.inner_text()
+        assert page.get_by_role("button", name="승인", exact=True).is_disabled()
+        scope.get_by_role("button", name="검토 내용 저장 (부분 저장 가능)").click()
+        page.get_by_text("상충 검토를 저장했습니다.").first.wait_for(timeout=10000)
+        page.reload(wait_until="networkidle")
+        scope = page.locator("section.card").filter(has=page.get_by_role("heading", name="상충 검사 범위")).first
+        entries = scope.locator("details")
+        assert f"판단과 사유 입력 1/{total}건" in scope.locator('[aria-live="polite"]').inner_text()
+        assert page.get_by_role("button", name="승인", exact=True).is_disabled()
+        entries.first.locator("summary").click()
+        assert entries.first.locator("select").input_value() == "clear"
+        assert entries.first.locator("textarea").input_value() == "자동 UI 테스트용 가상 검토"
+        # A second tab changes a saved review; refresh must show server data.
+        other = browser.new_page(viewport={"width": 1280, "height": 900})
+        other.goto(page.url, wait_until="networkidle")
+        other_scope = other.locator("section.card").filter(has=other.get_by_role("heading", name="상충 검사 범위")).first
+        other_first = other_scope.locator("details").first
+        other_first.locator("summary").click()
+        other_first.locator("textarea").fill("다른 탭의 가상 검토")
+        other_scope.get_by_role("button", name="검토 내용 저장 (부분 저장 가능)").click()
+        other.get_by_text("상충 검토를 저장했습니다.").first.wait_for(timeout=10000)
+        page.get_by_role("button", name="서버 상태 새로고침").click()
+        entries = scope.locator("details")
+        entries.first.locator("summary").click()
+        assert entries.first.locator("textarea").input_value() == "다른 탭의 가상 검토"
+        other.close()
         for index in range(entries.count()):
             entry = entries.nth(index)
-            entry.locator("summary").click()
+            if entry.get_attribute("open") is None:
+                entry.locator("summary").click()
             entry.locator("select").select_option("clear")
             entry.locator("textarea").fill("자동 UI 테스트용 가상 검토")
-        scope.get_by_role("button", name="상충 검토 저장").click()
+        scope.get_by_role("button", name="검토 내용 저장 (부분 저장 가능)").click()
         scope.get_by_text("사람 검토 완료").wait_for(timeout=10000)
         page.get_by_role("button", name="승인", exact=True).click()
         page.get_by_text("승인됨").first.wait_for(timeout=10000)
