@@ -38,7 +38,7 @@
 ## 4. 의도적으로 재사용하지 않은 것
 
 - Procurement의 실제 수집 코퍼스/청크(`collected-chunks.json` 등)와 원문 PDF/HWPX: 저장소에 없고, 이용 조건 재확인이 필요하다.
-- 임베딩(`sentence-transformers`), Ollama, LLM 답변 생성: 이 프로젝트의 비목표이며, 재현성·비용·환경 의존성을 제거했다.
+- 초기 결정론적 기본 경로는 임베딩(`sentence-transformers`), Ollama 및 LLM 답변 생성을 재사용하지 않아 재현성과 환경 독립성을 우선했다. 이후 별도의 선택형 LLM 제안 어댑터가 추가됐으며 기본값은 OFF이고 승인·실행 권한은 없다. 실제 로컬 모델의 소규모 검증과 한계는 README를 참고한다.
 - AI-WorkPilot의 Next.js/D1/React UI: 스택을 Python/FastAPI/SQLite로 단순화해 2분 리뷰와 오프라인 실행을 우선했다.
 - 두 저장소의 Git 이력/브랜치: 새 저장소는 별도 이력으로 시작한다. 기준 저장소는 `references/`에만 두고 `.gitignore`로 새 저장소에서 제외한다.
 

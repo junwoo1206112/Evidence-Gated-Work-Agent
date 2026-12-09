@@ -43,7 +43,7 @@
 $env:EGWA_CONFLICT_ANCHOR_KEY = python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-키가 없거나 바뀐 상태에서 생성된 요청은 새 요청을 만들어야 합니다. 현재 코퍼스에는 미분류 문서가 많아 문서별 검토가 필요하며, HMAC은 데이터베이스 전체를 이전 상태로 되돌리는 공격을 방지하지 못합니다. [운영 조건](docs/conflict-review-deployment-2026-12-07.md)
+키 없이 생성했거나 이전 키로 서명한 요청은 현재 키로 검증되지 않으므로 새 요청을 만들고 다시 검토해야 합니다. 현재 코퍼스에는 미분류 문서가 많아 문서별 검토가 필요하며, HMAC은 데이터베이스 전체를 이전 상태로 되돌리는 공격을 방지하지 못합니다. [운영 조건](docs/conflict-review-deployment-2026-12-07.md)
 
 가장 빠른 확인(Docker):
 
@@ -224,7 +224,7 @@ docker compose up --build -d
 - **검증 완료:** Docker 29.9.3에서 빌드·기동, `Up (healthy)`, non-root `uid=10001(appuser)`, `/health` 200(schema 1, WAL, 14문서), `/docs/verification` 200, 충분/부족/상충/승인 전 409/멱등 replay API 흐름 통과. 상세는 [`docs/verification.md`](docs/verification.md).
 - 컨테이너는 non-root UID, `HEALTHCHECK`, `--factory` 실행을 사용한다.
 - Compose에는 **영속 volume을 두지 않았다**. 데모 이력이 영속 운영 DB라고 오해되지 않게 하기 위함이다.
-- Render Free 배포는 `render.yaml`을 참고한다. `EGWA_DB_PATH=/tmp/evidence_gated.db`이며 재시작 시 초기화된다.
+- Render Free 배포는 `render.yaml`을 참고한다. `EGWA_DB_PATH=/tmp/evidence_gated.db`이며 데이터는 재배포·재시작 시 소실될 수 있다.
 
 ## 문서
 
