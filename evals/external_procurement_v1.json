@@ -1,0 +1,44 @@
+{
+  "scope": "Author-written short summaries of externally authored Korean public-procurement policy notices; offline retrieval only. Not original full texts, contracts, independent blind labels, or end-to-end approval performance.",
+  "license": "Korea Open Government License Type 1 (attribution), as stated on each linked PPS page",
+  "annotation": "Author-prepared before running the evaluator; not independently blinded",
+  "documents": [
+    {
+      "id": "pps-2026-nine-items",
+      "title": "9개 품목 입찰보증금 의무화",
+      "source_url": "https://www.pps.go.kr/kor/bbs/view.do?bbsSn=2607230009&key=00634",
+      "source_date": "2026-07-23",
+      "text": "조달청은 2026년 8월 3일부터 무분별입찰 우려가 높은 9개 물품의 입찰 참가자 전원에게 입찰보증금을 납부받는다. 대상에는 액체크로마토그래피, 질량분석기, 반도체검사기, 오실로스코프, 진공증착기 등이 포함된다."
+    },
+    {
+      "id": "pps-2025-repeat-withdrawal",
+      "title": "적격심사 상습 포기자 입찰보증금",
+      "source_url": "https://www.pps.go.kr/kor/bbs/view.do?bbsSn=2507290015&key=00634",
+      "source_date": "2025-07-29",
+      "text": "조달청은 최근 1년 이내 5회 이상 적격심사 서류를 제출하지 않거나 심사를 포기한 입찰자를 상습 포기자로 분류한다. 향후 입찰 시 입찰금액의 2.5% 이상을 보증금으로 납부해야 하며, 충분한 인지 기간을 거쳐 2027년부터 본격 시행 예정이다."
+    },
+    {
+      "id": "pps-2026-local-works",
+      "title": "부적격 건설업체 입찰보증금 지방공사 확대",
+      "source_url": "https://www.pps.go.kr/kor/bbs/view.do?bbsSn=2611090004&key=00634",
+      "source_date": "2026-11-09",
+      "text": "2026년 11월 9일부터 건설업 등록기준에 미달하는 업체의 입찰보증금 국고귀속 조치를 지방계약법 적용 시설공사까지 확대한다. 국가계약법 적용 시설공사에는 8월 31일부터 입찰금액의 5%를 귀속하는 제재를 시행했다."
+    },
+    {
+      "id": "pps-2023-unit-contract",
+      "title": "제3자 단가계약 계약보증금 부담 완화",
+      "source_url": "https://www.pps.go.kr/kor/bbs/view.do?bbsSn=2306280010&key=00634",
+      "source_date": "2023-06-28",
+      "text": "제3자 단가계약의 계약보증금 산정에 이전 납품이행실적 등을 반영한다. 다수공급자계약과 우수조달물품 단가계약 등에 적용되며, 조달청은 보증 부담이 현행 대비 50% 수준으로 낮아질 것으로 설명했다."
+    }
+  ],
+  "cases": [
+    {"id": "nine-items", "query": "2026년 8월부터 입찰보증금이 의무화되는 9개 물품은?", "required": ["pps-2026-nine-items"], "unsupported": false},
+    {"id": "repeat-withdrawal", "query": "적격심사를 5회 이상 포기한 업체의 입찰보증금 비율과 시행 시점은?", "required": ["pps-2025-repeat-withdrawal"], "unsupported": false},
+    {"id": "local-works", "query": "부적격 건설업체의 지방계약법 시설공사 입찰보증금 조치는 언제 확대되나?", "required": ["pps-2026-local-works"], "unsupported": false},
+    {"id": "unit-contract", "query": "제3자 단가계약의 계약보증금 산정에 어떤 실적이 반영되나?", "required": ["pps-2023-unit-contract"], "unsupported": false},
+    {"id": "composite", "query": "2026년 9개 품목 입찰보증금 시행일과 상습 적격심사 포기자의 보증금 비율은?", "required": ["pps-2026-nine-items", "pps-2025-repeat-withdrawal"], "unsupported": false},
+    {"id": "mixed-unknown", "query": "부적격 건설업체 지방공사 입찰보증금 조치와 우주발사체 보험료는?", "required": ["pps-2026-local-works"], "unsupported": true},
+    {"id": "unsupported", "query": "우주발사체 보험 면책 특약은 무엇인가?", "required": [], "unsupported": true}
+  ]
+}

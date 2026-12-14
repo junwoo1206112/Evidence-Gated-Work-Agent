@@ -19,7 +19,7 @@
 | **문제** | 승인 없는 실행, 근거 없는 계획, 실패 후 추적 불가를 한 흐름에서 막는 Agent 정책이 필요했다. |
 | **구현** | 결정론 검색 → evidence gate → 제한 JSON 계획 → 사람 승인 → 멱등 mock 실행 → hash chain 감사 타임라인. |
 | **선택형 LLM** | 요청 문장과 게이트 통과 공개 근거 전송 → JSON 제안 → 서버 인용문 확인 → `ACCEPTED` 또는 `HOLD`. 기본 OFF, 권한 없음. |
-| **검증** | 2026-12-07 로컬 작업본 `pytest` **269 passed** (Windows / Python 3.12, 경고 1개), 결정론적 고정 평가 **14/14**. 평가는 테스트용 검토 fixture를 사용하며 사람 검토의 정확도는 측정하지 않습니다. |
+| **검증** | 2026-12-15 로컬 `pytest` **272 passed** (Windows / Python 3.12, 경고 1개), 결정론적 고정 평가 **14/14**. 별도 조달청 정책 공지 요약 4건·고정 질문 7건의 오프라인 검색 점검은 필수 자료 검색 6/6건(top 3), 무관 자료 11건도 함께 검색됐습니다. 외부 자료의 요약과 정답 표시는 작성자 제작이며 사람 검토·승인 정확도를 측정하지 않습니다. |
 | **실행** | `python -m uvicorn app.main:create_app --factory --reload` → `http://127.0.0.1:8000` |
 
 ## 기존 두 프로젝트와의 차이
@@ -96,7 +96,7 @@ python -m evals.run_evals
 
 | 검증 | 결과 | 산출물 |
 |---|---|---|
-| pytest | **269 passed / 경고 1개** | 2026-12-07 당시 로컬 작업본 전체 회귀; 선택형 LLM은 가짜 provider와 로컬 모의 HTTP 서버로 검사 |
+| pytest | **272 passed / 경고 1개** | 2026-12-15 로컬 전체 회귀; 선택형 LLM은 가짜 provider와 로컬 모의 HTTP 서버로 검사 |
 | 고정 평가 | **14/14** (dev 8, holdout 6) | `evals/results.json`, `evals/results.md`; 상충 판단은 자동 fixture이며 사람 검토 성능 평가가 아님 |
 | 브라우저 E2E | **PASS** (Playwright Chromium) | `docs/demo-approval-409.png`, `docs/demo-execution.png` |
 | 코퍼스 | 14문서 (공개 요약 10, 합성 fixture 4) | SHA-256 `9cecefc5…b16a9` |
