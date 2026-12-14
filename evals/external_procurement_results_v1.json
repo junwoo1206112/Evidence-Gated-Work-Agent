@@ -1,0 +1,130 @@
+{
+  "fixture_sha256": "0d1c4152d0b2b5a2082e261b0e0d1acf8a3ec839810cb71833f99f7471c5b58c",
+  "scope": "Author-written short summaries of externally authored Korean public-procurement policy notices; offline retrieval only. Not original full texts, contracts, independent blind labels, or end-to-end approval performance.",
+  "annotation": "Author-prepared before running the evaluator; not independently blinded",
+  "top_k": 3,
+  "documents": 4,
+  "questions": 7,
+  "retrieval_complete": 6,
+  "retrieval_complete_denominator": 6,
+  "irrelevant_hits": 11,
+  "cases": [
+    {
+      "id": "nine-items",
+      "required": [
+        "pps-2026-nine-items"
+      ],
+      "retrieved": [
+        "pps-2026-nine-items",
+        "pps-2026-local-works",
+        "pps-2023-unit-contract"
+      ],
+      "missing": [],
+      "irrelevant": [
+        "pps-2023-unit-contract",
+        "pps-2026-local-works"
+      ],
+      "unsupported_question_part": false,
+      "expected_hold_by_annotation": false
+    },
+    {
+      "id": "repeat-withdrawal",
+      "required": [
+        "pps-2025-repeat-withdrawal"
+      ],
+      "retrieved": [
+        "pps-2025-repeat-withdrawal",
+        "pps-2026-local-works",
+        "pps-2026-nine-items"
+      ],
+      "missing": [],
+      "irrelevant": [
+        "pps-2026-local-works",
+        "pps-2026-nine-items"
+      ],
+      "unsupported_question_part": false,
+      "expected_hold_by_annotation": false
+    },
+    {
+      "id": "local-works",
+      "required": [
+        "pps-2026-local-works"
+      ],
+      "retrieved": [
+        "pps-2026-local-works",
+        "pps-2025-repeat-withdrawal",
+        "pps-2023-unit-contract"
+      ],
+      "missing": [],
+      "irrelevant": [
+        "pps-2023-unit-contract",
+        "pps-2025-repeat-withdrawal"
+      ],
+      "unsupported_question_part": false,
+      "expected_hold_by_annotation": false
+    },
+    {
+      "id": "unit-contract",
+      "required": [
+        "pps-2023-unit-contract"
+      ],
+      "retrieved": [
+        "pps-2023-unit-contract",
+        "pps-2026-local-works",
+        "pps-2026-nine-items"
+      ],
+      "missing": [],
+      "irrelevant": [
+        "pps-2026-local-works",
+        "pps-2026-nine-items"
+      ],
+      "unsupported_question_part": false,
+      "expected_hold_by_annotation": false
+    },
+    {
+      "id": "composite",
+      "required": [
+        "pps-2025-repeat-withdrawal",
+        "pps-2026-nine-items"
+      ],
+      "retrieved": [
+        "pps-2025-repeat-withdrawal",
+        "pps-2026-local-works",
+        "pps-2026-nine-items"
+      ],
+      "missing": [],
+      "irrelevant": [
+        "pps-2026-local-works"
+      ],
+      "unsupported_question_part": false,
+      "expected_hold_by_annotation": false
+    },
+    {
+      "id": "mixed-unknown",
+      "required": [
+        "pps-2026-local-works"
+      ],
+      "retrieved": [
+        "pps-2026-local-works",
+        "pps-2025-repeat-withdrawal",
+        "pps-2026-nine-items"
+      ],
+      "missing": [],
+      "irrelevant": [
+        "pps-2025-repeat-withdrawal",
+        "pps-2026-nine-items"
+      ],
+      "unsupported_question_part": true,
+      "expected_hold_by_annotation": true
+    },
+    {
+      "id": "unsupported",
+      "required": [],
+      "retrieved": [],
+      "missing": [],
+      "irrelevant": [],
+      "unsupported_question_part": true,
+      "expected_hold_by_annotation": true
+    }
+  ]
+}
