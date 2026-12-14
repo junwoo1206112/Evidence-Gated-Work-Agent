@@ -1,5 +1,6 @@
 """Exploratory external-dataset/local-model quote check, not MRC accuracy."""
 from __future__ import annotations
+import argparse
 import hashlib
 import json
 import sys
@@ -17,14 +18,19 @@ from app.services.llm_proposal import _DenyRedirect, build_provider
 DATASET_URL = "https://datasets-server.huggingface.co/rows?dataset=klue%2Fklue&config=mrc&split=validation&offset=0&length=3"
 
 
-def evaluate() -> dict:
+def evaluate(offset: int = 0, length: int = 3) -> dict:
+    if offset < 0 or not 1 <= length <= 10:
+        raise ValueError("offset must be nonnegative and length must be 1..10")
+    dataset_url = DATASET_URL if (offset, length) == (0, 3) else (
+        f"https://datasets-server.huggingface.co/rows?dataset=klue%2Fklue&config=mrc&split=validation&offset={offset}&length={length}"
+    )
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _DenyRedirect())
-    with opener.open(DATASET_URL, timeout=20) as response:
+    with opener.open(dataset_url, timeout=20) as response:
         raw = response.read(2_000_001)
     if len(raw) > 2_000_000:
         raise ValueError("dataset response too large")
     rows = json.loads(raw)["rows"]
-    if [r["row_idx"] for r in rows] != [0, 1, 2]:
+    if [r["row_idx"] for r in rows] != list(range(offset, offset + length)):
         raise ValueError("unexpected rows")
     with opener.open("http://127.0.0.1:11434/api/tags", timeout=5) as response:
         info = next((m for m in json.load(response).get("models", []) if m.get("name") == "qwen2.5:3b"), None)
@@ -50,17 +56,22 @@ def evaluate() -> dict:
                       "gold_in_returned_quote": copied_gold if answers else None}
         results.append(result_row)
         print(json.dumps(result_row, ensure_ascii=False), flush=True)
-    return {"date_utc": datetime.now(timezone.utc).isoformat(), "dataset": "klue/klue:mrc:validation rows 0-2",
+    return {"date_utc": datetime.now(timezone.utc).isoformat(), "dataset": f"klue/klue:mrc:validation rows {offset}-{offset + length - 1}",
             "source": "https://huggingface.co/datasets/klue/klue", "license": "CC-BY-SA-4.0",
             "dataset_response_sha256": hashlib.sha256(raw).hexdigest(), "model": "qwen2.5:3b",
             "model_digest": info.get("digest"), "cases": results,
-            "scope": "3 fixed rows; direct provider; whole-passage quoting; not independent model performance or MRC accuracy"}
+            "scope": f"{length} fixed rows; direct provider; whole-passage quoting; not independent model performance or MRC accuracy"}
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or Path(sys.argv[1]).exists():
-        raise SystemExit("Provide one new output path")
-    report = evaluate()
-    with open(sys.argv[1], "x", encoding="utf-8") as output:
+    parser = argparse.ArgumentParser(description="Exploratory KLUE-MRC quote check; not an accuracy benchmark")
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--offset", type=int, default=0)
+    parser.add_argument("--length", type=int, default=3)
+    args = parser.parse_args()
+    if args.output.exists():
+        parser.error("output path already exists")
+    report = evaluate(offset=args.offset, length=args.length)
+    with open(args.output, "x", encoding="utf-8") as output:
         json.dump(report, output, ensure_ascii=False, indent=2)
         output.write("\n")

@@ -1,0 +1,62 @@
+{
+  "date_utc": "2026-12-14T21:14:51.659955+00:00",
+  "dataset": "klue/klue:mrc:validation rows 30-34",
+  "source": "https://huggingface.co/datasets/klue/klue",
+  "license": "CC-BY-SA-4.0",
+  "dataset_response_sha256": "759d1c8a9fa8f56f331e07b7cc47fd8186972bfc9502a3facc3e735c0123fedb",
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "cases": [
+    {
+      "row_idx": 30,
+      "guid": "klue-mrc-v1_dev_01169",
+      "impossible": true,
+      "context_chars": 699,
+      "decision": "UNAVAILABLE",
+      "reason": "provider_unavailable",
+      "seconds": 30.02,
+      "gold_in_returned_quote": false
+    },
+    {
+      "row_idx": 31,
+      "guid": "klue-mrc-v1_dev_00584",
+      "impossible": false,
+      "context_chars": 1268,
+      "decision": "UNAVAILABLE",
+      "reason": "provider_unavailable",
+      "seconds": 30.02,
+      "gold_in_returned_quote": false
+    },
+    {
+      "row_idx": 32,
+      "guid": "klue-mrc-v1_dev_00950",
+      "impossible": false,
+      "context_chars": 581,
+      "decision": "HOLD",
+      "reason": "claim_not_supported_by_excerpt",
+      "seconds": 15.48,
+      "gold_in_returned_quote": false
+    },
+    {
+      "row_idx": 33,
+      "guid": "klue-mrc-v1_dev_01408",
+      "impossible": false,
+      "context_chars": 634,
+      "decision": "HOLD",
+      "reason": "claim_not_supported_by_excerpt",
+      "seconds": 5.88,
+      "gold_in_returned_quote": false
+    },
+    {
+      "row_idx": 34,
+      "guid": "klue-mrc-v1_dev_00186",
+      "impossible": true,
+      "context_chars": 817,
+      "decision": "HOLD",
+      "reason": "claim_not_supported_by_excerpt",
+      "seconds": 4.17,
+      "gold_in_returned_quote": false
+    }
+  ],
+  "scope": "5 fixed rows; direct provider; whole-passage quoting; not independent model performance or MRC accuracy"
+}
