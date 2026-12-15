@@ -17,7 +17,7 @@ def test_readme_contains_honest_framing_and_evidence() -> None:
     assert "LLM 없이 결정론적으로 동작하는" in readme
     assert "실제 조달" in readme
     assert "2026-12-15" in readme
-    assert "**276 passed" in readme
+    assert "**279 passed" in readme
     assert "작성자 제작" in readme
     assert "14/14" in readme
     assert "SQLite" in readme

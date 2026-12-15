@@ -191,14 +191,26 @@ class Retriever:
         if not terms:
             return []
 
-        total_idf = sum(self._idf(term) for term in terms) or 1.0
+        # A query's term/document matches and IDF values do not change while
+        # scoring its documents. Computing them once also keeps large,
+        # page-level evaluation corpora practical without changing the score.
+        matches_by_term = {
+            term: tuple(self._matches(term, index) for index in range(len(self._docs)))
+            for term in terms
+        }
+        total = max(len(self._docs), 1)
+        idf_by_term = {
+            term: math.log(1 + (total - sum(matched) + 0.5) / (sum(matched) + 0.5))
+            for term, matched in matches_by_term.items()
+        }
+        total_idf = sum(idf_by_term.values()) or 1.0
         query_tokens = self._tokenize_for_index(query)
         hits: list[RetrievalHit] = []
         for index, doc in enumerate(self._docs):
-            matched = tuple(term for term in terms if self._matches(term, index))
+            matched = tuple(term for term in terms if matches_by_term[term][index])
             if not matched:
                 continue
-            coverage = sum(self._idf(term) for term in matched) / total_idf
+            coverage = sum(idf_by_term[term] for term in matched) / total_idf
             bm25 = self._bm25(query_tokens, index)
             bm25_signal = min(1.0, bm25 / 12.0)
             score = round(0.85 * coverage + 0.15 * bm25_signal, 4)

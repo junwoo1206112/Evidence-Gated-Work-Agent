@@ -29,6 +29,22 @@ def ids(hits):
     return [hit.document.document_id for hit in hits]
 
 
+def test_query_local_cache_preserves_prechange_scores(retriever) -> None:
+    # Captured from the prior, uncached Retriever for these two fixed queries.
+    assert [(hit.document.document_id, hit.score, hit.coverage, hit.bm25)
+            for hit in retriever.search(SUFFICIENT_REQUEST, top_k=3)] == [
+        ("pps-facility-contract-delay", 1.0, 1.0, 23.381),
+        ("pps-facility-contract-guarantee", 0.5319, 0.4493, 15.7535),
+        ("pps-price-change", 0.4153, 0.4493, 2.6723),
+    ]
+    assert [(hit.document.document_id, hit.score, hit.coverage, hit.bm25)
+            for hit in retriever.search(CONFLICT_REQUEST, top_k=3)] == [
+        ("fixture-goods-guarantee-10", 1.0, 1.0, 16.2598),
+        ("fixture-goods-guarantee-5", 1.0, 1.0, 16.2955),
+        ("fixture-goods-guarantee-old", 0.6733, 0.6156, 13.0636),
+    ]
+
+
 def test_particle_and_stopword_stripping() -> None:
     assert strip_particle("계약보증금과") == "계약보증금"
     assert strip_particle("지연배상금을") == "지연배상금"

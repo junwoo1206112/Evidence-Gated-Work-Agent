@@ -1,0 +1,379 @@
+{
+  "benchmark": "FinanceBench open 150, Patronus AI",
+  "license": "CC BY-NC 4.0, benchmark data; source PDF rights must be checked separately",
+  "source_commit": "cc39aeb4afdf33909ee1412188bf89035950c2eb",
+  "dataset_jsonl_sha256": "a5a2aa673e573e55675fc3c0f9aa38c1cf59d2abc91edb077534f71f10a71877",
+  "selection": "All open-sample questions for four preselected documents AMD 2022 10-K, American Express 2022 10-K, Boeing 2022 10-K, PepsiCo 2022 10-K; fixed before retrieval scoring",
+  "documents": [
+    {
+      "doc_name": "AMD_2022_10K",
+      "pdf_sha256": "a3bd74088fae0ad4aa03d04998a1f4c64fd0b3c693841601b0ac49b46cf5c1f4",
+      "pdf_bytes": 5122473
+    },
+    {
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "pdf_sha256": "d3bbc7ab23d6160e07eab50a359e4d68c40efff9fde3baa168e7c40e06f568e6",
+      "pdf_bytes": 2436166
+    },
+    {
+      "doc_name": "BOEING_2022_10K",
+      "pdf_sha256": "09285ff7ee737d3302977104aa05cc53c9dfb0161f3461a89b583dc38b9f2ab6",
+      "pdf_bytes": 1366995
+    },
+    {
+      "doc_name": "PEPSICO_2022_10K",
+      "pdf_sha256": "7d8a9f3374e429c58f101319e2da8a0e601a89859e1e4f6854163dd5f8ce6b47",
+      "pdf_bytes": 2993516
+    }
+  ],
+  "cases": [
+    {
+      "financebench_id": "financebench_id_00222",
+      "doc_name": "AMD_2022_10K",
+      "question_sha256": "f4984456447993861d20a816e1efd1255e860e5dc589e0b68cb5f81428cd911b",
+      "evidence_pages": [
+        55
+      ],
+      "evidence_text_sha256": [
+        "f827476f7c34039d151867c8bb0ab417780d9edad78abe8109c6fbb955e7abc3"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Logical reasoning (based on numerical reasoning) OR Logical reasoning"
+    },
+    {
+      "financebench_id": "financebench_id_00995",
+      "doc_name": "AMD_2022_10K",
+      "question_sha256": "75eb5c0e934a779853576df50e912f12e46af2025d5b9a85ae6c8b2b20f6d68c",
+      "evidence_pages": [
+        3
+      ],
+      "evidence_text_sha256": [
+        "a4e7f0671806cb40c0b46f4b76038d8cf4db4b8fe73c4f603fe6237e66281be9"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction"
+    },
+    {
+      "financebench_id": "financebench_id_01198",
+      "doc_name": "AMD_2022_10K",
+      "question_sha256": "aa65db7094bd93970dfaf18326f989340c6e2d909c88826969436e9c8a36d600",
+      "evidence_pages": [
+        42
+      ],
+      "evidence_text_sha256": [
+        "36b05062d85941e2a42b9b09b6dcb731eaaa5d95deb478866dc96035639cdbe0"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction"
+    },
+    {
+      "financebench_id": "financebench_id_00917",
+      "doc_name": "AMD_2022_10K",
+      "question_sha256": "52365eaa8ba7de808b6c2ff2d41040c3e41cfc69d0d9b0395d244659ba57166b",
+      "evidence_pages": [
+        42
+      ],
+      "evidence_text_sha256": [
+        "c07fa1f72c41a65d5445761a84cb87e87c3cb3d29cddd379abc69a647410e272"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Logical reasoning (based on numerical reasoning) OR Numerical reasoning OR Logical reasoning"
+    },
+    {
+      "financebench_id": "financebench_id_01279",
+      "doc_name": "AMD_2022_10K",
+      "question_sha256": "d6527d90386c54c6831ee4ccf7916ff9e4d8278c93087d865deb84769ab30d4a",
+      "evidence_pages": [
+        57
+      ],
+      "evidence_text_sha256": [
+        "4ff49370446f096f1c87bb04df31b8bd729ede7221abaa94ce08ba140d0468b5"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Numerical reasoning"
+    },
+    {
+      "financebench_id": "financebench_id_00563",
+      "doc_name": "AMD_2022_10K",
+      "question_sha256": "e6fa7829440f2bedbabeaa9b2af191f1fe89fd98c50885624ace00c99cf9b1ef",
+      "evidence_pages": [
+        47
+      ],
+      "evidence_text_sha256": [
+        "57812856e85029bdfb677666d721fc957aca3c8ec72ec620c4eb8f054e080433"
+      ],
+      "question_type": "novel-generated",
+      "reasoning": null
+    },
+    {
+      "financebench_id": "financebench_id_00757",
+      "doc_name": "AMD_2022_10K",
+      "question_sha256": "6f5e630666f8d24439b55de7aa2c3946f99e8c8f918b86f324ce9715ecd51ebf",
+      "evidence_pages": [
+        11
+      ],
+      "evidence_text_sha256": [
+        "93fd6d3d14201c605802aa96d2a9944d130318cb7d9fbbc1f68b45ca7992099e"
+      ],
+      "question_type": "novel-generated",
+      "reasoning": null
+    },
+    {
+      "financebench_id": "financebench_id_00476",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_sha256": "a018812205733d1156ddff72e5a17be3b73812b923c8ea1ae435090557aa2df4",
+      "evidence_pages": [
+        0
+      ],
+      "evidence_text_sha256": [
+        "870cce99457564e47507fca94f8fffc71b525c97ecd772b24fa1ebca58c64b7a"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction"
+    },
+    {
+      "financebench_id": "financebench_id_01028",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_sha256": "87e67ffc255e8841a28cb33cc253715b6fa50df9421ffb8a1f523df5ffa0a515",
+      "evidence_pages": [
+        154
+      ],
+      "evidence_text_sha256": [
+        "c28d4e69ba2193922431720526bb8729528bbeb88fa5fee7ee117f7d635d269c"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction"
+    },
+    {
+      "financebench_id": "financebench_id_00723",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_sha256": "373d2635ad9f727439c49ae1d094d44fc38f03980812f94884edd82d0ffe1633",
+      "evidence_pages": [
+        95
+      ],
+      "evidence_text_sha256": [
+        "d05b952a43f18f9874fc95340f903aa56e72abda1696bb947a310951dbea16b0"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Numerical reasoning OR information extraction"
+    },
+    {
+      "financebench_id": "financebench_id_00720",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_sha256": "4f15a494c7fd1e155a33b506e58cb9f3a5abc2beaff3c853f5f5eb50a60dc24a",
+      "evidence_pages": [
+        95
+      ],
+      "evidence_text_sha256": [
+        "d05b952a43f18f9874fc95340f903aa56e72abda1696bb947a310951dbea16b0"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Logical reasoning (based on numerical reasoning) OR Numerical reasoning OR Logical reasoning"
+    },
+    {
+      "financebench_id": "financebench_id_01351",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_sha256": "ff97d573b43768782cb5240e6a1d0520bbd0bf9907ebab375822da06f9796712",
+      "evidence_pages": [
+        43
+      ],
+      "evidence_text_sha256": [
+        "a538fba8eb3b60702cfb21a9d42bbccb97ba09aed678cf0aa093ab6595f1ea8b"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Numerical reasoning"
+    },
+    {
+      "financebench_id": "financebench_id_01964",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_sha256": "0e13a52c1743113e10072014f7ce1b841c6c3331331196594012f60806b26da5",
+      "evidence_pages": [
+        97
+      ],
+      "evidence_text_sha256": [
+        "c1aebfe22e678f6f086e9a3f56a1b6e91acfe2248e847011cfeecc78bd24a212"
+      ],
+      "question_type": "novel-generated",
+      "reasoning": null
+    },
+    {
+      "financebench_id": "financebench_id_01981",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_sha256": "c8255ad1462d2c3d2fa70778cd6f4ae98650dcd41c25d0368019b3e808f53607",
+      "evidence_pages": [
+        44
+      ],
+      "evidence_text_sha256": [
+        "bf509e35f99746f1448d69f79f1c0a2ea68a7f482c891304c2dd09b3ea33e910"
+      ],
+      "question_type": "novel-generated",
+      "reasoning": null
+    },
+    {
+      "financebench_id": "financebench_id_00517",
+      "doc_name": "BOEING_2022_10K",
+      "question_sha256": "c10a80ce5bf46474318771c1c45e39455d94f6d52788b18613a57b75eb7e643a",
+      "evidence_pages": [
+        61
+      ],
+      "evidence_text_sha256": [
+        "1da28d2e4c83092f5ff0b51d5fc6b4f29936c5f172c1246576af5098ba735f3b"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Logical reasoning (based on numerical reasoning)"
+    },
+    {
+      "financebench_id": "financebench_id_01091",
+      "doc_name": "BOEING_2022_10K",
+      "question_sha256": "7e2520b9cace0d99308e762cf1c130e32bb81cc1c8354fadaddb6982422c2b19",
+      "evidence_pages": [
+        112
+      ],
+      "evidence_text_sha256": [
+        "854db4a1eb7e92395a52f69bca63111362a6c9a7a41752d6d755dd849bdeacb1"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction"
+    },
+    {
+      "financebench_id": "financebench_id_00678",
+      "doc_name": "BOEING_2022_10K",
+      "question_sha256": "a25eae1477f3bf2f33c1bb41e61a3572c6bc091b47bb5c3707c11c8096d7f9b1",
+      "evidence_pages": [
+        54
+      ],
+      "evidence_text_sha256": [
+        "9d32897a3acb919c92d11d71ac61c03c93579214ec40f0ea5e1e219e39827ba2"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Numerical reasoning OR information extraction"
+    },
+    {
+      "financebench_id": "financebench_id_01290",
+      "doc_name": "BOEING_2022_10K",
+      "question_sha256": "243466f50f8b83abc619d8daae3e7373de5f2716d903e09d8f4674601d87389a",
+      "evidence_pages": [
+        7,
+        9,
+        13
+      ],
+      "evidence_text_sha256": [
+        "9978bdac400d1ea1aa6b1f0c7a49fd0850429152e1b6a3e5014b98def6311845",
+        "c60d6fb9e106243d89c0688709362ba939a329b3cc2ff5009b21e6b0387f44bb",
+        "46588ec3ec97f855c7a7d589b820299930538f1cba5dbfc81364e58619296057"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction OR Logical reasoning"
+    },
+    {
+      "financebench_id": "financebench_id_00464",
+      "doc_name": "BOEING_2022_10K",
+      "question_sha256": "1e9b37634e0484df98cc4459dcf0b3ecc9272abd451efc5a485b7894ac5e9550",
+      "evidence_pages": [
+        7
+      ],
+      "evidence_text_sha256": [
+        "392657c4d30ee64fb3778c8e23973f3277eb4f3d56755b8e801575b2a3c50b3d"
+      ],
+      "question_type": "novel-generated",
+      "reasoning": null
+    },
+    {
+      "financebench_id": "financebench_id_00494",
+      "doc_name": "BOEING_2022_10K",
+      "question_sha256": "bafb6e2cac2bfb5fb4b9710504c53720324e1fd9ef142f677df9e9e2fccc1a85",
+      "evidence_pages": [
+        8
+      ],
+      "evidence_text_sha256": [
+        "2ed90a73beb87a7fcd115c46cbd1cc9be0698a3605f209252f687b43e60e1819"
+      ],
+      "question_type": "novel-generated",
+      "reasoning": null
+    },
+    {
+      "financebench_id": "financebench_id_00585",
+      "doc_name": "BOEING_2022_10K",
+      "question_sha256": "0b261d79e27bd9ae7eac397570739a5633537bede46365457b780b7d27c20cc9",
+      "evidence_pages": [
+        54
+      ],
+      "evidence_text_sha256": [
+        "49acc1b82ac06888cbf33463dedd560445402dce584bf4fe82f6eab24889ba45"
+      ],
+      "question_type": "novel-generated",
+      "reasoning": null
+    },
+    {
+      "financebench_id": "financebench_id_01009",
+      "doc_name": "PEPSICO_2022_10K",
+      "question_sha256": "62f007d0e594d19968e78c828ae6cc13a811a188a4856193371c29df2191eda6",
+      "evidence_pages": [
+        3,
+        4
+      ],
+      "evidence_text_sha256": [
+        "d9fd7b925d5d85fcdf250bb2ff5f0a319e74b54edb56d374549fec2b06e9608a",
+        "e7ebeaa045404f6cf274ab5b4d7fdb692292127a21a741e8cf3468c89f8a8ba6"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction"
+    },
+    {
+      "financebench_id": "financebench_id_00735",
+      "doc_name": "PEPSICO_2022_10K",
+      "question_sha256": "7ab5d8f78de42aafb3ec8f0e73813455dc0a1d5e793ec14b29378b39a00e331c",
+      "evidence_pages": [
+        25
+      ],
+      "evidence_text_sha256": [
+        "c7519262524fb8e0a6ffbd0cd1fa823a06765f90255af898152db1cd2d6639b3"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction"
+    },
+    {
+      "financebench_id": "financebench_id_01328",
+      "doc_name": "PEPSICO_2022_10K",
+      "question_sha256": "fd8d25e351575004cacac3bd6823d1b0271a3410395f0077335eb79e243aeec6",
+      "evidence_pages": [
+        77
+      ],
+      "evidence_text_sha256": [
+        "a076c176774fe2cf5aefe6ecbb33f8a76482656767e1ed3fbaf25d4112500fed"
+      ],
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction"
+    },
+    {
+      "financebench_id": "financebench_id_03620",
+      "doc_name": "PEPSICO_2022_10K",
+      "question_sha256": "088cb967d89ee203e6dc958e4e17c7819238cd44738f78039242a65520610bf0",
+      "evidence_pages": [
+        61,
+        63
+      ],
+      "evidence_text_sha256": [
+        "77b6a3c7cc49a831fee74736f8630640caa8d0ecca1b239f80a06482904370cb",
+        "0b11ab80a8e7d5f7cf5d16e05928c63f9a5927682265a12f47dac462880456f6"
+      ],
+      "question_type": "metrics-generated",
+      "reasoning": "Numerical reasoning"
+    },
+    {
+      "financebench_id": "financebench_id_04481",
+      "doc_name": "PEPSICO_2022_10K",
+      "question_sha256": "145c1b66ad187cad0cd7547ddde504837105407166cc6ecdd0b727727ca107e1",
+      "evidence_pages": [
+        61,
+        63
+      ],
+      "evidence_text_sha256": [
+        "77b6a3c7cc49a831fee74736f8630640caa8d0ecca1b239f80a06482904370cb",
+        "0b11ab80a8e7d5f7cf5d16e05928c63f9a5927682265a12f47dac462880456f6"
+      ],
+      "question_type": "metrics-generated",
+      "reasoning": "Numerical reasoning"
+    }
+  ]
+}
