@@ -1,0 +1,79 @@
+{
+  "dataset_url": "https://huggingface.co/datasets/davidkim205/FinDartBench",
+  "dataset_revision": "a96f39dfa204efbbee692118e7e874203b7f0019",
+  "license": "CC BY-NC 4.0; source DART disclosures",
+  "selection": "Preselected row offsets 0,1000,...,13000; one QA/context per offset; no score-based selection",
+  "annotation": "Third-party dataset questions and context associations; LLM-generated and filtered, not human-blind",
+  "rows": [
+    {
+      "offset": 0,
+      "doc_id": 1001,
+      "sha256": "e6129313726fb79b47cbaa62c43ba0b0285c1faae6acf0634a8dba08ec1fa26d"
+    },
+    {
+      "offset": 1000,
+      "doc_id": 28001,
+      "sha256": "fbc4ff63471838a65980d9cc06f3331a2c88ff7262f9fe352281ef4ca23d0d49"
+    },
+    {
+      "offset": 2000,
+      "doc_id": 57001,
+      "sha256": "3f9b5cdacfdb76d62e493056ef58dbd44b57b0da6f3dbc89798cffeccde73f93"
+    },
+    {
+      "offset": 3000,
+      "doc_id": 85011,
+      "sha256": "09f2dff3fac94edaf259dda8c8cbe72f36f0b341de376b83d6481fd4e6fd1532"
+    },
+    {
+      "offset": 4000,
+      "doc_id": 114001,
+      "sha256": "36214679dfe320e783293138d0cad403b39669db0f06c215bad639c38b23105f"
+    },
+    {
+      "offset": 5000,
+      "doc_id": 144001,
+      "sha256": "eaa9cee92978bd81868273b2b4d98c58fe96b8d267437e87bd6c76eadb2c71e5"
+    },
+    {
+      "offset": 6000,
+      "doc_id": 178002,
+      "sha256": "77b413bdc350b20c6d66e03aa890ec2408e2fd0228b49debf713685d5de12df7"
+    },
+    {
+      "offset": 7000,
+      "doc_id": 215015,
+      "sha256": "c9c91ea73210a140edc7939b131c87db49e141166c2262e27fd5d7b97f330dd5"
+    },
+    {
+      "offset": 8000,
+      "doc_id": 253001,
+      "sha256": "dd6fdfb722a16a96aa883f5c2574a26c33d96afd5b052af97eacdef03fc641d1"
+    },
+    {
+      "offset": 9000,
+      "doc_id": 286022,
+      "sha256": "eee7347e6a9e779679479a7b2e7c7b79268c48ee94a75eae48627c02e325b971"
+    },
+    {
+      "offset": 10000,
+      "doc_id": 319020,
+      "sha256": "b79fbc8d23efcd38cb22d70613dfda1db8053c5043f293edc1c627d6b75e2bf1"
+    },
+    {
+      "offset": 11000,
+      "doc_id": 352052,
+      "sha256": "456a68b9a7361d5173647cfab33338309ecf2a92f897f4ec2a19636390d79186"
+    },
+    {
+      "offset": 12000,
+      "doc_id": 454001,
+      "sha256": "3fa64db728cb6ed4f283feadd71e62cbe620986d4afff989dbf13f5469de70b8"
+    },
+    {
+      "offset": 13000,
+      "doc_id": 646001,
+      "sha256": "b5405d5dce2212fa6da95bd7e5b3603e8fdd7140d3d0b5c2e7a6398a5a3aa906"
+    }
+  ]
+}

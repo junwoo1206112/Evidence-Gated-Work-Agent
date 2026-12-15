@@ -1,0 +1,252 @@
+{
+  "dataset": "https://huggingface.co/datasets/klue/klue",
+  "dataset_revision_at_manifest_creation": "349481ec73fff722f88e0453ca05c77a447d967c",
+  "manifest_sha256": "f1cb5203e5f96ea0d8df57e1ea7b5af86a605ea03c51aa2b54a72be7b1c7bd73",
+  "scope": "human-authored third-party KLUE-MRC labels; 20 fixed answerable passages; retrieval only; no answer, gate, approval or business-domain evaluation",
+  "documents": 20,
+  "questions": 20,
+  "hit_at_1": 20,
+  "hit_at_3": 20,
+  "hit_at_5": 20,
+  "mrr_at_5": 1.0,
+  "cases": [
+    {
+      "offset": 100,
+      "guid": "klue-mrc-v1_dev_05423",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_05423",
+        "klue-mrc-v1_dev_02723",
+        "klue-mrc-v1_dev_04854",
+        "klue-mrc-v1_dev_05672",
+        "klue-mrc-v1_dev_04723"
+      ]
+    },
+    {
+      "offset": 102,
+      "guid": "klue-mrc-v1_dev_05027",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_05027",
+        "klue-mrc-v1_dev_04854",
+        "klue-mrc-v1_dev_00226",
+        "klue-mrc-v1_dev_01503",
+        "klue-mrc-v1_dev_02205"
+      ]
+    },
+    {
+      "offset": 103,
+      "guid": "klue-mrc-v1_dev_04723",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_04723",
+        "klue-mrc-v1_dev_04854",
+        "klue-mrc-v1_dev_05027",
+        "klue-mrc-v1_dev_02116",
+        "klue-mrc-v1_dev_05423"
+      ]
+    },
+    {
+      "offset": 104,
+      "guid": "klue-mrc-v1_dev_02116",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_02116",
+        "klue-mrc-v1_dev_00242",
+        "klue-mrc-v1_dev_05423",
+        "klue-mrc-v1_dev_02723",
+        "klue-mrc-v1_dev_00440"
+      ]
+    },
+    {
+      "offset": 105,
+      "guid": "klue-mrc-v1_dev_05672",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_05672",
+        "klue-mrc-v1_dev_04854",
+        "klue-mrc-v1_dev_05423",
+        "klue-mrc-v1_dev_00226",
+        "klue-mrc-v1_dev_02205"
+      ]
+    },
+    {
+      "offset": 109,
+      "guid": "klue-mrc-v1_dev_02977",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_02977",
+        "klue-mrc-v1_dev_00242",
+        "klue-mrc-v1_dev_05027",
+        "klue-mrc-v1_dev_02116",
+        "klue-mrc-v1_dev_05672"
+      ]
+    },
+    {
+      "offset": 111,
+      "guid": "klue-mrc-v1_dev_04854",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_04854",
+        "klue-mrc-v1_dev_00226",
+        "klue-mrc-v1_dev_00906",
+        "klue-mrc-v1_dev_01503",
+        "klue-mrc-v1_dev_02723"
+      ]
+    },
+    {
+      "offset": 115,
+      "guid": "klue-mrc-v1_dev_02205",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_02205",
+        "klue-mrc-v1_dev_02116",
+        "klue-mrc-v1_dev_02977",
+        "klue-mrc-v1_dev_05027",
+        "klue-mrc-v1_dev_00497"
+      ]
+    },
+    {
+      "offset": 117,
+      "guid": "klue-mrc-v1_dev_01503",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_01503",
+        "klue-mrc-v1_dev_01768",
+        "klue-mrc-v1_dev_02977",
+        "klue-mrc-v1_dev_00242",
+        "klue-mrc-v1_dev_00226"
+      ]
+    },
+    {
+      "offset": 118,
+      "guid": "klue-mrc-v1_dev_01103",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_01103",
+        "klue-mrc-v1_dev_00226",
+        "klue-mrc-v1_dev_00497",
+        "klue-mrc-v1_dev_04723",
+        "klue-mrc-v1_dev_00906"
+      ]
+    },
+    {
+      "offset": 119,
+      "guid": "klue-mrc-v1_dev_00497",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_00497",
+        "klue-mrc-v1_dev_00440",
+        "klue-mrc-v1_dev_00226",
+        "klue-mrc-v1_dev_00236",
+        "klue-mrc-v1_dev_02977"
+      ]
+    },
+    {
+      "offset": 120,
+      "guid": "klue-mrc-v1_dev_00226",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_00226",
+        "klue-mrc-v1_dev_01103",
+        "klue-mrc-v1_dev_00440",
+        "klue-mrc-v1_dev_00236",
+        "klue-mrc-v1_dev_00497"
+      ]
+    },
+    {
+      "offset": 122,
+      "guid": "klue-mrc-v1_dev_01517",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_01517",
+        "klue-mrc-v1_dev_00236",
+        "klue-mrc-v1_dev_00226",
+        "klue-mrc-v1_dev_01103",
+        "klue-mrc-v1_dev_00497"
+      ]
+    },
+    {
+      "offset": 123,
+      "guid": "klue-mrc-v1_dev_00236",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_00236",
+        "klue-mrc-v1_dev_00440",
+        "klue-mrc-v1_dev_02977",
+        "klue-mrc-v1_dev_05027"
+      ]
+    },
+    {
+      "offset": 126,
+      "guid": "klue-mrc-v1_dev_00242",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_00242",
+        "klue-mrc-v1_dev_02977",
+        "klue-mrc-v1_dev_04854",
+        "klue-mrc-v1_dev_01578",
+        "klue-mrc-v1_dev_01103"
+      ]
+    },
+    {
+      "offset": 127,
+      "guid": "klue-mrc-v1_dev_00906",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_00906",
+        "klue-mrc-v1_dev_00242",
+        "klue-mrc-v1_dev_01103",
+        "klue-mrc-v1_dev_01578",
+        "klue-mrc-v1_dev_04854"
+      ]
+    },
+    {
+      "offset": 131,
+      "guid": "klue-mrc-v1_dev_02723",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_02723",
+        "klue-mrc-v1_dev_05027",
+        "klue-mrc-v1_dev_02116",
+        "klue-mrc-v1_dev_00440"
+      ]
+    },
+    {
+      "offset": 133,
+      "guid": "klue-mrc-v1_dev_00440",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_00440",
+        "klue-mrc-v1_dev_00226",
+        "klue-mrc-v1_dev_01517",
+        "klue-mrc-v1_dev_01768",
+        "klue-mrc-v1_dev_00497"
+      ]
+    },
+    {
+      "offset": 135,
+      "guid": "klue-mrc-v1_dev_01768",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_01768",
+        "klue-mrc-v1_dev_01578",
+        "klue-mrc-v1_dev_02977",
+        "klue-mrc-v1_dev_05027",
+        "klue-mrc-v1_dev_00440"
+      ]
+    },
+    {
+      "offset": 136,
+      "guid": "klue-mrc-v1_dev_01578",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "klue-mrc-v1_dev_01578",
+        "klue-mrc-v1_dev_00440",
+        "klue-mrc-v1_dev_05672",
+        "klue-mrc-v1_dev_01503",
+        "klue-mrc-v1_dev_00226"
+      ]
+    }
+  ]
+}

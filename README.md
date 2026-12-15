@@ -19,7 +19,7 @@
 | **문제** | 승인 없는 실행, 근거 없는 계획, 실패 후 추적 불가를 한 흐름에서 막는 Agent 정책이 필요했다. |
 | **구현** | 결정론 검색 → evidence gate → 제한 JSON 계획 → 사람 승인 → 멱등 mock 실행 → hash chain 감사 타임라인. |
 | **선택형 LLM** | 요청 문장과 게이트 통과 공개 근거 전송 → JSON 제안 → 서버 인용문 확인 → `ACCEPTED` 또는 `HOLD`. 기본 OFF, 권한 없음. |
-| **검증** | 2026-12-15 로컬 `pytest` **272 passed** (Windows / Python 3.12, 경고 1개), 결정론적 고정 평가 **14/14**. 별도 조달청 정책 공지 요약 4건·고정 질문 7건의 오프라인 검색 점검은 필수 자료 검색 6/6건(top 3), 무관 자료 11건도 함께 검색됐습니다. 외부 자료의 요약과 정답 표시는 작성자 제작이며 사람 검토·승인 정확도를 측정하지 않습니다. |
+| **검증** | 결정론적 고정 평가 **14/14**. 별도 조달청 정책 공지 요약 4건·고정 질문 7건의 오프라인 검색 점검은 필수 자료 검색 6/6건(top 3), 무관 자료 11건도 함께 검색됐습니다. 외부 자료의 요약과 정답 표시는 작성자 제작입니다. [독립 데이터 검색 평가](docs/external-retrieval-and-retention-2026-12-15.md)는 KLUE-MRC 20/20 hit@1(사람 작성 문항), FinDartBench 11/14 hit@1(LLM 생성·검증 문항)이며, 어느 쪽도 Agent 승인 정확도를 측정하지 않습니다. |
 | **실행** | `python -m uvicorn app.main:create_app --factory --reload` → `http://127.0.0.1:8000` |
 
 ## 기존 두 프로젝트와의 차이
@@ -96,7 +96,7 @@ python -m evals.run_evals
 
 | 검증 | 결과 | 산출물 |
 |---|---|---|
-| pytest | **272 passed / 경고 1개** | 2026-12-15 로컬 전체 회귀; 선택형 LLM은 가짜 provider와 로컬 모의 HTTP 서버로 검사 |
+| pytest | **276 passed / 경고 1개** | 2026-12-15 로컬 전체 회귀; 선택형 LLM은 가짜 provider와 로컬 모의 HTTP 서버로 검사 |
 | 고정 평가 | **14/14** (dev 8, holdout 6) | `evals/results.json`, `evals/results.md`; 상충 판단은 자동 fixture이며 사람 검토 성능 평가가 아님 |
 | 브라우저 E2E | **PASS** (Playwright Chromium) | `docs/demo-approval-409.png`, `docs/demo-execution.png` |
 | 코퍼스 | 14문서 (공개 요약 10, 합성 fixture 4) | SHA-256 `9cecefc5…b16a9` |
@@ -212,7 +212,7 @@ Dockerfile, docker-compose.yml, render.yaml
 - **상충 탐지**는 `policy_key`가 태그된 문서에 한정된다. 점수 0.30 이상으로 드러난 정책 키에 대해 코퍼스 전체를 스캔하지만, 일반 문서의 의미적 모순을 탐지하지 않는다.
 - **URL 검증**은 구조·도메인 allowlist 검사이며 원문 페이지를 실시간으로 가져오지 않는다. 원문 최신성은 보증하지 않는다.
 - **검색 품질**은 LLM/RAG 성능이 아니라 재현 가능한 회귀 계약이다. 코퍼스가 작아 일반 조달 질의 성능으로 일반화할 수 없다.
-- **SQLite**는 로컬 데모 저장소다. Render Free에서는 재배포·유휴 종료 시 **소실될 수 있으며(ephemeral)**, 감사 로그의 hash chain은 **변조 탐지 보조**이지 서버 관리자에 대한 tamper-proof 보장이 아니다.
+- **SQLite**는 로컬 데모 저장소다. Render Free에서는 재배포·재시작·유휴 종료 시 **소실될 수 있으며(ephemeral)**, 자동 배포를 꺼도 보존되지 않는다. [알려진 실행 1건 내보내기와 복구 한계](docs/external-retrieval-and-retention-2026-12-15.md)를 참고한다. 감사 로그의 hash chain은 **변조 탐지 보조**이지 서버 관리자에 대한 tamper-proof 보장이 아니다.
 - **인증 없음**. `run_id`는 128-bit UUID이고 IP당 rate limit이 있지만, 공개 데모의 승인은 실제 신원 인증이 아니다.
 
 ## Docker / Render

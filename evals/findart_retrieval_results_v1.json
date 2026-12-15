@@ -1,0 +1,182 @@
+{
+  "dataset": "https://huggingface.co/datasets/davidkim205/FinDartBench",
+  "dataset_revision_at_manifest_creation": "a96f39dfa204efbbee692118e7e874203b7f0019",
+  "manifest_sha256": "d6907f3a9b15fb0a7f81c6c2f7ff888f1468b4ae45414ca6a460e4f2bba0274d",
+  "scope": "third-party LLM-validated disclosure QA; exact pinned sample; retrieval only; no human-blind labels or gate/answer evaluation",
+  "documents": 14,
+  "questions": 14,
+  "hit_at_1": 11,
+  "hit_at_3": 13,
+  "hit_at_5": 14,
+  "mrr_at_5": 0.8595,
+  "cases": [
+    {
+      "offset": 0,
+      "source_chunk_id": "1001",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "1001",
+        "57001",
+        "114001",
+        "144001",
+        "178002"
+      ]
+    },
+    {
+      "offset": 1000,
+      "source_chunk_id": "28001",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "28001",
+        "286022",
+        "85011",
+        "178002",
+        "215015"
+      ]
+    },
+    {
+      "offset": 2000,
+      "source_chunk_id": "57001",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "57001",
+        "144001",
+        "286022",
+        "114001",
+        "1001"
+      ]
+    },
+    {
+      "offset": 3000,
+      "source_chunk_id": "85011",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "85011",
+        "57001",
+        "215015",
+        "144001",
+        "1001"
+      ]
+    },
+    {
+      "offset": 4000,
+      "source_chunk_id": "114001",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "114001",
+        "286022",
+        "144001",
+        "85011",
+        "454001"
+      ]
+    },
+    {
+      "offset": 5000,
+      "source_chunk_id": "144001",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "144001",
+        "57001",
+        "114001",
+        "1001",
+        "85011"
+      ]
+    },
+    {
+      "offset": 6000,
+      "source_chunk_id": "178002",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "178002",
+        "144001",
+        "1001",
+        "253001",
+        "85011"
+      ]
+    },
+    {
+      "offset": 7000,
+      "source_chunk_id": "215015",
+      "rank_top5": 2,
+      "retrieved_top5": [
+        "85011",
+        "215015",
+        "28001",
+        "1001",
+        "286022"
+      ]
+    },
+    {
+      "offset": 8000,
+      "source_chunk_id": "253001",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "253001",
+        "144001",
+        "85011",
+        "28001",
+        "286022"
+      ]
+    },
+    {
+      "offset": 9000,
+      "source_chunk_id": "286022",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "286022",
+        "253001",
+        "454001",
+        "144001",
+        "85011"
+      ]
+    },
+    {
+      "offset": 10000,
+      "source_chunk_id": "319020",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "319020",
+        "286022",
+        "85011",
+        "57001",
+        "144001"
+      ]
+    },
+    {
+      "offset": 11000,
+      "source_chunk_id": "352052",
+      "rank_top5": 3,
+      "retrieved_top5": [
+        "57001",
+        "215015",
+        "352052",
+        "85011",
+        "28001"
+      ]
+    },
+    {
+      "offset": 12000,
+      "source_chunk_id": "454001",
+      "rank_top5": 1,
+      "retrieved_top5": [
+        "454001",
+        "85011",
+        "144001",
+        "286022",
+        "28001"
+      ]
+    },
+    {
+      "offset": 13000,
+      "source_chunk_id": "646001",
+      "rank_top5": 5,
+      "retrieved_top5": [
+        "85011",
+        "215015",
+        "253001",
+        "114001",
+        "646001"
+      ]
+    }
+  ]
+}
