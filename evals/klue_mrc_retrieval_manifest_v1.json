@@ -1,0 +1,109 @@
+{
+  "dataset_url": "https://huggingface.co/datasets/klue/klue",
+  "dataset_revision": "349481ec73fff722f88e0453ca05c77a447d967c",
+  "license": "CC BY-SA 4.0",
+  "selection": "First 20 answerable unique-context rows in validation offsets 100..149, fixed before scoring",
+  "annotation": "KLUE-MRC human-authored question/answer and passage association; not blind annotation performed for this repo",
+  "rows": [
+    {
+      "offset": 100,
+      "guid": "klue-mrc-v1_dev_05423",
+      "sha256": "a4bdc2419cbe7cb6bf86d75632c55188b6f876928ad8e5c7a00339da8c6ff752"
+    },
+    {
+      "offset": 102,
+      "guid": "klue-mrc-v1_dev_05027",
+      "sha256": "630de88cc4009e7a890a5298e6d8d53421acf018035ef534baa81374faec8d47"
+    },
+    {
+      "offset": 103,
+      "guid": "klue-mrc-v1_dev_04723",
+      "sha256": "c0152c5e245d38bc9e0a6fd3e9548c3a78083e5aaa0ead1a05bf0511c20a5500"
+    },
+    {
+      "offset": 104,
+      "guid": "klue-mrc-v1_dev_02116",
+      "sha256": "bcb6ca6cf825cf62c56d9df22db879b5b6ffbb4fba123a7d14d6fa10b1035a90"
+    },
+    {
+      "offset": 105,
+      "guid": "klue-mrc-v1_dev_05672",
+      "sha256": "7fc037c309ff1e7fa5b494d2b908cdadcd58b732bf7ba294dac8df451113a686"
+    },
+    {
+      "offset": 109,
+      "guid": "klue-mrc-v1_dev_02977",
+      "sha256": "27715eb81ab7c657d0b3e6638d9cb6ee96559938f6aaa8a282891adf50106a0e"
+    },
+    {
+      "offset": 111,
+      "guid": "klue-mrc-v1_dev_04854",
+      "sha256": "ab4c56fd3e715219a726adc21c0d6e7c9993ab7bab8720279663d141c9cf0e4c"
+    },
+    {
+      "offset": 115,
+      "guid": "klue-mrc-v1_dev_02205",
+      "sha256": "1be1c6bb70b56b3d66f7db159b2dd932a4b7e3bfaf8e49d0df6ab80da57beb3e"
+    },
+    {
+      "offset": 117,
+      "guid": "klue-mrc-v1_dev_01503",
+      "sha256": "f63a47fd6612466e693473a2e67acaf97d54786e85be1eec3a5d3162baa86925"
+    },
+    {
+      "offset": 118,
+      "guid": "klue-mrc-v1_dev_01103",
+      "sha256": "423e4c0fb33e1286300451fed4ea91abfc49c09333233e197f27c515044837f7"
+    },
+    {
+      "offset": 119,
+      "guid": "klue-mrc-v1_dev_00497",
+      "sha256": "4de788be5078d4f71d41cfe44f0a2f2a3b76507be039c5029705c285ab6f5bb3"
+    },
+    {
+      "offset": 120,
+      "guid": "klue-mrc-v1_dev_00226",
+      "sha256": "ccacdeaf12d3b98b5ec68f82cbdb193aa70d73882fe426bab55ef65510de6dc3"
+    },
+    {
+      "offset": 122,
+      "guid": "klue-mrc-v1_dev_01517",
+      "sha256": "f6ff0f8f34d0f2de6923ea1c3443abffe7f1a607c0281e7da5a9b86649d2e3ff"
+    },
+    {
+      "offset": 123,
+      "guid": "klue-mrc-v1_dev_00236",
+      "sha256": "e5864cff9054d65819816e47885763647d432b70b90c93bb56476b544b65aba4"
+    },
+    {
+      "offset": 126,
+      "guid": "klue-mrc-v1_dev_00242",
+      "sha256": "23f21dc6654d39fb5088ffba7992f3a7a90d943ed4b94bd8a5c866188c86957c"
+    },
+    {
+      "offset": 127,
+      "guid": "klue-mrc-v1_dev_00906",
+      "sha256": "f118e71ac8f09604ef6fb87f506098e599b1b6dc9b58bc535bf19ffadef7cf5d"
+    },
+    {
+      "offset": 131,
+      "guid": "klue-mrc-v1_dev_02723",
+      "sha256": "eae7de22ffc7fcbf4cfd3d6fa959fb22e23032f1884cf133f05145f3a41c9c09"
+    },
+    {
+      "offset": 133,
+      "guid": "klue-mrc-v1_dev_00440",
+      "sha256": "40c4c2db83d5811bab5c46186ed2cdc18b77d37674b1bf0c6b6cbf5ba7ff6e1b"
+    },
+    {
+      "offset": 135,
+      "guid": "klue-mrc-v1_dev_01768",
+      "sha256": "84547bae7cf95fa7b3da6007abfe29727469348bd1fa8791c422cca2fcd6e8cb"
+    },
+    {
+      "offset": 136,
+      "guid": "klue-mrc-v1_dev_01578",
+      "sha256": "0d3a42255167262f280b99eff06cd802ac51a515f013bd1d6949a980a700bee2"
+    }
+  ]
+}
