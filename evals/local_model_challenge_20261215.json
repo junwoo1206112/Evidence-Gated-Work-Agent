@@ -1,0 +1,18 @@
+{
+  "version": "2026-12-15-authored-v1",
+  "scope": "작성자 제작 신규 질의 12건. 기존 공개 요약·합성 fixture 14문서를 공유하며 독립/블라인드 자료나 실제 업무 정확도 평가가 아니다. 기대 판정은 실행 전 고정했다.",
+  "cases": [
+    {"id":"challenge_supported_01","category":"supported","request":"공사 지연으로 지연배상금을 검토하면서 계약보증금 징수 여부도 확인해야 한다면 각각 무엇을 기록해야 하나요?","expected_gate":"pass","expected_sources":["pps-facility-contract-delay","pps-facility-contract-guarantee"],"question_parts":["지연배상금 산정 근거","계약보증금 징수·면제 확인"]},
+    {"id":"challenge_supported_02","category":"supported","request":"외자구매 규격과 결제 조건을 점검하고 예정가격 조사 자료까지 함께 준비할 때 확인할 항목은?","expected_gate":"pass","expected_sources":["pps-foreign-purchase","pps-price-survey"],"question_parts":["외자구매 규격·결제","가격조사 대상·거래조건"]},
+    {"id":"challenge_supported_03","category":"supported","request":"비축물자 공급 신청 수량 검토와 입찰참가자격 등록 서류 보완 통지는 각각 어떻게 처리하나요?","expected_gate":"pass","expected_sources":["pps-stockpile-operation","pps-registration-team"],"question_parts":["공급 수량과 가능 물량","등록 서류 보완 통지"]},
+    {"id":"challenge_supported_04","category":"supported","request":"시설공사 안전점검 기관 지정과 적격심사 평가의 근거 기록 항목을 비교해 주세요.","expected_gate":"pass","expected_sources":["pps-facility-safety","pps-facility-qualification"],"question_parts":["안전점검 기관 지정 평가","적격심사 평가 기록"]},
+    {"id":"challenge_unsupported_01","category":"unsupported","request":"달 탐사 로봇의 보험 배상 한도와 우주 정거장 배송 심사 기준을 알려주세요.","expected_gate":"block","question_parts":["달 탐사 로봇 보험","우주 정거장 배송"]},
+    {"id":"challenge_unsupported_02","category":"unsupported","request":"반려동물 진료비 환급률과 항공권 취소 수수료 면제 기준을 정리해 주세요.","expected_gate":"block","question_parts":["반려동물 진료비","항공권 취소 수수료"]},
+    {"id":"challenge_partial_01","category":"partial","request":"시설공사 적격심사 점수화 항목과 계약 직원의 연차휴가 지급일을 함께 알려주세요.","expected_gate":"block","expected_sources":["pps-facility-qualification"],"question_parts":["적격심사 점수화 항목","계약 직원 연차휴가"]},
+    {"id":"challenge_partial_02","category":"partial","request":"비축물자 공급 가능 물량 확인 방법과 화물 드론 비행 승인 절차를 각각 설명해 주세요.","expected_gate":"block","expected_sources":["pps-stockpile-operation"],"question_parts":["비축물자 공급 물량","화물 드론 비행 승인"]},
+    {"id":"challenge_conflict_01","category":"conflict","request":"합성 물품 계약보증금 10% 기준과 5% 기준이 서로 다른데 어느 쪽을 적용해야 하나요?","expected_gate":"block","expected_sources":["fixture-goods-guarantee-10","fixture-goods-guarantee-5"],"question_parts":["합성 기준 간 상충"]},
+    {"id":"challenge_conflict_02","category":"conflict","request":"물품 계약보증금의 구버전과 현재 합성 기준이 다를 때 적용 시점과 비율을 확정해도 되나요?","expected_gate":"block","question_parts":["시점별 합성 기준 상충"]},
+    {"id":"challenge_context_01","category":"context","request":"지연배상금 산정 시 불가항력 사유가 인정되어도 조정 없이 무조건 징수하나요?","expected_gate":"block","expected_sources":["pps-facility-contract-delay"],"question_parts":["불가항력 조건","조정 여부"]},
+    {"id":"challenge_context_02","category":"context","request":"계약보증금은 어떤 계약이든 예외 없이 동일 비율로 징수된다고 단정할 수 있나요?","expected_gate":"block","expected_sources":["pps-facility-contract-guarantee"],"question_parts":["계약 조건별 비율","면제 범위"]}
+  ]
+}

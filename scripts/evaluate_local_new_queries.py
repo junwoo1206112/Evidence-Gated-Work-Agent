@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import platform
+import subprocess
 import sys
 import tempfile
 import time
@@ -23,10 +24,10 @@ from app.services.llm_proposal import local_endpoint_valid, _DenyRedirect
 CASES_PATH = ROOT / "evals/local_model_new_queries.json"
 
 
-def evaluate(model: str, base_url: str, timeout: float) -> dict:
+def evaluate(model: str, base_url: str, timeout: float, cases_path: Path = CASES_PATH) -> dict:
     if not local_endpoint_valid(base_url):
         raise ValueError("Only literal loopback HTTP /v1 is permitted")
-    raw_cases = CASES_PATH.read_bytes()
+    raw_cases = cases_path.read_bytes()
     spec = json.loads(raw_cases)
     tags_url = base_url[:-3] + "/api/tags"
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _DenyRedirect())
@@ -60,7 +61,9 @@ def evaluate(model: str, base_url: str, timeout: float) -> dict:
                 start = time.monotonic()
                 response = client.post(f"/api/runs/{run_id}/llm-proposal")
                 elapsed = round(time.monotonic() - start, 2)
-                item = {"id": case["id"], "expected_gate": case["expected_gate"], "http_status": response.status_code,
+                item = {"id": case["id"], "category": case.get("category"),
+                        "expected_gate": case["expected_gate"],
+                        "expected_question_parts": case.get("question_parts", []), "http_status": response.status_code,
                         "provider_calls": counter.calls - before, "seconds": elapsed}
                 if response.status_code == 200:
                     body = response.json()
@@ -84,10 +87,18 @@ def evaluate(model: str, base_url: str, timeout: float) -> dict:
                 records.append(item)
                 print(json.dumps(item, ensure_ascii=False), flush=True)
     decisions = Counter(x["decision"] for x in records if "decision" in x)
+    try:
+        code_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        code_dirty = bool(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip())
+    except (OSError, subprocess.CalledProcessError):
+        code_sha, code_dirty = None, None
     return {"kind": "local_new_query_evaluation", "date_utc": datetime.now(timezone.utc).isoformat(),
             "model": model, "model_digest": model_info.get("digest"), "python": platform.python_version(),
             "case_set_sha256": hashlib.sha256(raw_cases).hexdigest(), "case_version": spec["version"],
-            "scope": "새 질의이지만 기존 14문서 공유; 3개는 사전 게이트 검사로 선별; 독립 데이터셋 아님",
+            "corpus_sha256": hashlib.sha256((ROOT / "data/public_corpus/documents.json").read_bytes()).hexdigest(),
+            "llm_adapter_sha256": hashlib.sha256((ROOT / "app/services/llm_proposal.py").read_bytes()).hexdigest(),
+            "code_sha": code_sha, "code_dirty": code_dirty,
+            "scope": spec.get("scope", "기존 14문서 공유; 3개는 사전 게이트 검사로 선별; 독립 데이터셋 아님"),
             "temperature": 0, "timeout_seconds": timeout, "warm_state": "통제하지 않음",
             "case_count": len(records), "model_calls": sum(x["provider_calls"] for x in records),
             "decisions": dict(decisions), "gate_expectation_matches": sum(x["expected_gate"] == x["actual_gate"] for x in records),
