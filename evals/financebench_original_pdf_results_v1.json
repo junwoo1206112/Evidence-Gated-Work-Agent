@@ -1,0 +1,754 @@
+{
+  "benchmark": "FinanceBench open 150, Patronus AI",
+  "source_commit": "cc39aeb4afdf33909ee1412188bf89035950c2eb",
+  "manifest_sha256": "ecb7f03f8a18c6f1cd48be421cb5bcfa6d7d60ba220b69bce614beea79bf18b8",
+  "scope": "original PDF page retrieval across four 2022 10-Ks; pre-existing human annotations; not newly blinded for this repo; no answer, composite-coverage or Agent approval evaluation",
+  "documents": 4,
+  "indexed_pages": 1073,
+  "questions": 26,
+  "source_extraction": [
+    {
+      "doc_name": "AMD_2022_10K",
+      "pages": 121,
+      "empty_pages": 0
+    },
+    {
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "pages": 260,
+      "empty_pages": 0
+    },
+    {
+      "doc_name": "BOEING_2022_10K",
+      "pages": 190,
+      "empty_pages": 1
+    },
+    {
+      "doc_name": "PEPSICO_2022_10K",
+      "pages": 503,
+      "empty_pages": 0
+    }
+  ],
+  "any_gold_at_1": 2,
+  "any_gold_at_5": 2,
+  "any_gold_at_10": 3,
+  "all_gold_at_10": 3,
+  "cases": [
+    {
+      "financebench_id": "financebench_id_00222",
+      "doc_name": "AMD_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Logical reasoning (based on numerical reasoning) OR Logical reasoning",
+      "gold_pages": [
+        55
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "PEPSICO_2022_10K:195",
+        "AMD_2022_10K:22",
+        "BOEING_2022_10K:112",
+        "AMD_2022_10K:24",
+        "AMD_2022_10K:26",
+        "PEPSICO_2022_10K:229",
+        "AMD_2022_10K:6",
+        "AMD_2022_10K:14",
+        "AMD_2022_10K:4",
+        "AMD_2022_10K:19"
+      ],
+      "page_alignment_overlap": [
+        0.992
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00995",
+      "doc_name": "AMD_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction",
+      "gold_pages": [
+        3
+      ],
+      "gold_page_ranks_top10": [
+        1
+      ],
+      "retrieved_top10": [
+        "AMD_2022_10K:3",
+        "AMD_2022_10K:5",
+        "AMD_2022_10K:25",
+        "AMD_2022_10K:9",
+        "AMD_2022_10K:34",
+        "AMD_2022_10K:10",
+        "AMD_2022_10K:59",
+        "AMD_2022_10K:36",
+        "AMD_2022_10K:62",
+        "AMD_2022_10K:30"
+      ],
+      "page_alignment_overlap": [
+        0.948
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01198",
+      "doc_name": "AMD_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction",
+      "gold_pages": [
+        42
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMERICANEXPRESS_2022_10K:247",
+        "AMD_2022_10K:14",
+        "AMERICANEXPRESS_2022_10K:37",
+        "AMD_2022_10K:22",
+        "AMD_2022_10K:24",
+        "AMERICANEXPRESS_2022_10K:178",
+        "AMERICANEXPRESS_2022_10K:24",
+        "AMERICANEXPRESS_2022_10K:181",
+        "AMERICANEXPRESS_2022_10K:249",
+        "PEPSICO_2022_10K:8"
+      ],
+      "page_alignment_overlap": [
+        0.953
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00917",
+      "doc_name": "AMD_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Logical reasoning (based on numerical reasoning) OR Numerical reasoning OR Logical reasoning",
+      "gold_pages": [
+        42
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMD_2022_10K:14",
+        "BOEING_2022_10K:112",
+        "AMD_2022_10K:24",
+        "PEPSICO_2022_10K:57",
+        "AMD_2022_10K:22",
+        "AMERICANEXPRESS_2022_10K:178",
+        "AMD_2022_10K:89",
+        "AMERICANEXPRESS_2022_10K:249",
+        "AMD_2022_10K:4",
+        "PEPSICO_2022_10K:8"
+      ],
+      "page_alignment_overlap": [
+        0.953
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01279",
+      "doc_name": "AMD_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Numerical reasoning",
+      "gold_pages": [
+        57
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMD_2022_10K:22",
+        "BOEING_2022_10K:19",
+        "AMERICANEXPRESS_2022_10K:130",
+        "AMD_2022_10K:43",
+        "AMD_2022_10K:46",
+        "AMD_2022_10K:63",
+        "AMERICANEXPRESS_2022_10K:35",
+        "BOEING_2022_10K:29",
+        "AMD_2022_10K:30",
+        "AMD_2022_10K:91"
+      ],
+      "page_alignment_overlap": [
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00563",
+      "doc_name": "AMD_2022_10K",
+      "question_type": "novel-generated",
+      "reasoning": null,
+      "gold_pages": [
+        47
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMERICANEXPRESS_2022_10K:44",
+        "AMD_2022_10K:74",
+        "AMERICANEXPRESS_2022_10K:1",
+        "AMD_2022_10K:60",
+        "AMD_2022_10K:42",
+        "AMD_2022_10K:11",
+        "AMD_2022_10K:0",
+        "AMD_2022_10K:28",
+        "AMD_2022_10K:90",
+        "AMD_2022_10K:21"
+      ],
+      "page_alignment_overlap": [
+        0.968
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00757",
+      "doc_name": "AMD_2022_10K",
+      "question_type": "novel-generated",
+      "reasoning": null,
+      "gold_pages": [
+        11
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMD_2022_10K:90",
+        "AMERICANEXPRESS_2022_10K:1",
+        "AMD_2022_10K:100",
+        "AMD_2022_10K:77",
+        "BOEING_2022_10K:36",
+        "AMD_2022_10K:84",
+        "AMERICANEXPRESS_2022_10K:44",
+        "AMD_2022_10K:28",
+        "AMD_2022_10K:15",
+        "AMD_2022_10K:65"
+      ],
+      "page_alignment_overlap": [
+        0.94
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00476",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction",
+      "gold_pages": [
+        0
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMERICANEXPRESS_2022_10K:251",
+        "BOEING_2022_10K:69",
+        "PEPSICO_2022_10K:38",
+        "AMERICANEXPRESS_2022_10K:189",
+        "AMERICANEXPRESS_2022_10K:2",
+        "PEPSICO_2022_10K:160",
+        "AMERICANEXPRESS_2022_10K:166",
+        "PEPSICO_2022_10K:159",
+        "PEPSICO_2022_10K:169",
+        "AMERICANEXPRESS_2022_10K:39"
+      ],
+      "page_alignment_overlap": [
+        0.967
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01028",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction",
+      "gold_pages": [
+        154
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "PEPSICO_2022_10K:99",
+        "PEPSICO_2022_10K:14",
+        "AMERICANEXPRESS_2022_10K:194",
+        "AMERICANEXPRESS_2022_10K:202",
+        "AMERICANEXPRESS_2022_10K:40",
+        "AMERICANEXPRESS_2022_10K:188",
+        "PEPSICO_2022_10K:6",
+        "AMERICANEXPRESS_2022_10K:180",
+        "BOEING_2022_10K:170",
+        "AMERICANEXPRESS_2022_10K:101"
+      ],
+      "page_alignment_overlap": [
+        0.992
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00723",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Numerical reasoning OR information extraction",
+      "gold_pages": [
+        95
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMERICANEXPRESS_2022_10K:130",
+        "AMERICANEXPRESS_2022_10K:179",
+        "AMERICANEXPRESS_2022_10K:178",
+        "PEPSICO_2022_10K:57",
+        "PEPSICO_2022_10K:100",
+        "AMERICANEXPRESS_2022_10K:180",
+        "AMERICANEXPRESS_2022_10K:18",
+        "BOEING_2022_10K:112",
+        "AMERICANEXPRESS_2022_10K:131",
+        "AMERICANEXPRESS_2022_10K:249"
+      ],
+      "page_alignment_overlap": [
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00720",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Logical reasoning (based on numerical reasoning) OR Numerical reasoning OR Logical reasoning",
+      "gold_pages": [
+        95
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMD_2022_10K:14",
+        "AMERICANEXPRESS_2022_10K:178",
+        "PEPSICO_2022_10K:100",
+        "PEPSICO_2022_10K:57",
+        "AMERICANEXPRESS_2022_10K:249",
+        "AMERICANEXPRESS_2022_10K:146",
+        "AMERICANEXPRESS_2022_10K:196",
+        "AMD_2022_10K:45",
+        "BOEING_2022_10K:49",
+        "AMERICANEXPRESS_2022_10K:180"
+      ],
+      "page_alignment_overlap": [
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01351",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Numerical reasoning",
+      "gold_pages": [
+        43
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMERICANEXPRESS_2022_10K:147",
+        "AMERICANEXPRESS_2022_10K:78",
+        "AMERICANEXPRESS_2022_10K:189",
+        "AMD_2022_10K:87",
+        "AMERICANEXPRESS_2022_10K:187",
+        "AMERICANEXPRESS_2022_10K:146",
+        "AMD_2022_10K:38",
+        "AMD_2022_10K:84",
+        "PEPSICO_2022_10K:219",
+        "AMD_2022_10K:26"
+      ],
+      "page_alignment_overlap": [
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01964",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_type": "novel-generated",
+      "reasoning": null,
+      "gold_pages": [
+        97
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMERICANEXPRESS_2022_10K:151",
+        "BOEING_2022_10K:6",
+        "AMERICANEXPRESS_2022_10K:194",
+        "AMERICANEXPRESS_2022_10K:28",
+        "AMERICANEXPRESS_2022_10K:6",
+        "AMERICANEXPRESS_2022_10K:101",
+        "AMERICANEXPRESS_2022_10K:202",
+        "AMERICANEXPRESS_2022_10K:133",
+        "PEPSICO_2022_10K:400",
+        "AMERICANEXPRESS_2022_10K:27"
+      ],
+      "page_alignment_overlap": [
+        0.994
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01981",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "question_type": "novel-generated",
+      "reasoning": null,
+      "gold_pages": [
+        44
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMERICANEXPRESS_2022_10K:101",
+        "AMERICANEXPRESS_2022_10K:119",
+        "AMERICANEXPRESS_2022_10K:151",
+        "AMERICANEXPRESS_2022_10K:27",
+        "AMERICANEXPRESS_2022_10K:28",
+        "AMERICANEXPRESS_2022_10K:29",
+        "AMERICANEXPRESS_2022_10K:3",
+        "AMERICANEXPRESS_2022_10K:31",
+        "AMERICANEXPRESS_2022_10K:39",
+        "AMERICANEXPRESS_2022_10K:4"
+      ],
+      "page_alignment_overlap": [
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00517",
+      "doc_name": "BOEING_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Logical reasoning (based on numerical reasoning)",
+      "gold_pages": [
+        61
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMERICANEXPRESS_2022_10K:101",
+        "BOEING_2022_10K:40",
+        "BOEING_2022_10K:49",
+        "BOEING_2022_10K:65",
+        "BOEING_2022_10K:11",
+        "BOEING_2022_10K:68",
+        "AMERICANEXPRESS_2022_10K:6",
+        "BOEING_2022_10K:63",
+        "AMERICANEXPRESS_2022_10K:27",
+        "AMERICANEXPRESS_2022_10K:42"
+      ],
+      "page_alignment_overlap": [
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01091",
+      "doc_name": "BOEING_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction",
+      "gold_pages": [
+        112
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "AMERICANEXPRESS_2022_10K:131",
+        "AMERICANEXPRESS_2022_10K:34",
+        "AMERICANEXPRESS_2022_10K:74",
+        "AMERICANEXPRESS_2022_10K:29",
+        "AMERICANEXPRESS_2022_10K:31",
+        "PEPSICO_2022_10K:466",
+        "BOEING_2022_10K:178",
+        "PEPSICO_2022_10K:167",
+        "BOEING_2022_10K:13",
+        "AMERICANEXPRESS_2022_10K:32"
+      ],
+      "page_alignment_overlap": [
+        0.993
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00678",
+      "doc_name": "BOEING_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Numerical reasoning OR information extraction",
+      "gold_pages": [
+        54
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "PEPSICO_2022_10K:100",
+        "AMERICANEXPRESS_2022_10K:117",
+        "AMERICANEXPRESS_2022_10K:146",
+        "AMD_2022_10K:98",
+        "PEPSICO_2022_10K:57",
+        "AMD_2022_10K:24",
+        "AMD_2022_10K:45",
+        "AMERICANEXPRESS_2022_10K:18",
+        "BOEING_2022_10K:112",
+        "AMERICANEXPRESS_2022_10K:196"
+      ],
+      "page_alignment_overlap": [
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01290",
+      "doc_name": "BOEING_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction OR Logical reasoning",
+      "gold_pages": [
+        7,
+        9,
+        13
+      ],
+      "gold_page_ranks_top10": [
+        null,
+        null,
+        null
+      ],
+      "retrieved_top10": [
+        "AMD_2022_10K:11",
+        "PEPSICO_2022_10K:312",
+        "PEPSICO_2022_10K:422",
+        "PEPSICO_2022_10K:8",
+        "PEPSICO_2022_10K:114",
+        "AMD_2022_10K:15",
+        "PEPSICO_2022_10K:112",
+        "AMD_2022_10K:12",
+        "PEPSICO_2022_10K:461",
+        "PEPSICO_2022_10K:113"
+      ],
+      "page_alignment_overlap": [
+        1.0,
+        0.996,
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00464",
+      "doc_name": "BOEING_2022_10K",
+      "question_type": "novel-generated",
+      "reasoning": null,
+      "gold_pages": [
+        7
+      ],
+      "gold_page_ranks_top10": [
+        7
+      ],
+      "retrieved_top10": [
+        "BOEING_2022_10K:174",
+        "BOEING_2022_10K:144",
+        "BOEING_2022_10K:36",
+        "BOEING_2022_10K:142",
+        "AMERICANEXPRESS_2022_10K:245",
+        "AMD_2022_10K:25",
+        "BOEING_2022_10K:7",
+        "AMERICANEXPRESS_2022_10K:32",
+        "AMD_2022_10K:31",
+        "PEPSICO_2022_10K:258"
+      ],
+      "page_alignment_overlap": [
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00494",
+      "doc_name": "BOEING_2022_10K",
+      "question_type": "novel-generated",
+      "reasoning": null,
+      "gold_pages": [
+        8
+      ],
+      "gold_page_ranks_top10": [
+        1
+      ],
+      "retrieved_top10": [
+        "BOEING_2022_10K:8",
+        "BOEING_2022_10K:34",
+        "BOEING_2022_10K:90",
+        "BOEING_2022_10K:33",
+        "BOEING_2022_10K:21",
+        "BOEING_2022_10K:36",
+        "BOEING_2022_10K:42",
+        "BOEING_2022_10K:79",
+        "PEPSICO_2022_10K:437",
+        "BOEING_2022_10K:40"
+      ],
+      "page_alignment_overlap": [
+        0.993
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00585",
+      "doc_name": "BOEING_2022_10K",
+      "question_type": "novel-generated",
+      "reasoning": null,
+      "gold_pages": [
+        54
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "PEPSICO_2022_10K:219",
+        "AMERICANEXPRESS_2022_10K:36",
+        "PEPSICO_2022_10K:472",
+        "AMERICANEXPRESS_2022_10K:146",
+        "PEPSICO_2022_10K:46",
+        "PEPSICO_2022_10K:17",
+        "AMD_2022_10K:87",
+        "BOEING_2022_10K:26",
+        "PEPSICO_2022_10K:98",
+        "AMERICANEXPRESS_2022_10K:131"
+      ],
+      "page_alignment_overlap": [
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01009",
+      "doc_name": "PEPSICO_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction",
+      "gold_pages": [
+        3,
+        4
+      ],
+      "gold_page_ranks_top10": [
+        null,
+        null
+      ],
+      "retrieved_top10": [
+        "PEPSICO_2022_10K:99",
+        "PEPSICO_2022_10K:14",
+        "PEPSICO_2022_10K:6",
+        "PEPSICO_2022_10K:8",
+        "BOEING_2022_10K:126",
+        "AMERICANEXPRESS_2022_10K:73",
+        "AMERICANEXPRESS_2022_10K:202",
+        "AMERICANEXPRESS_2022_10K:24",
+        "AMD_2022_10K:41",
+        "PEPSICO_2022_10K:484"
+      ],
+      "page_alignment_overlap": [
+        0.978,
+        0.978
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_00735",
+      "doc_name": "PEPSICO_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction",
+      "gold_pages": [
+        25
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "PEPSICO_2022_10K:174",
+        "PEPSICO_2022_10K:75",
+        "PEPSICO_2022_10K:215",
+        "PEPSICO_2022_10K:234",
+        "PEPSICO_2022_10K:57",
+        "AMERICANEXPRESS_2022_10K:131",
+        "AMD_2022_10K:4",
+        "PEPSICO_2022_10K:26",
+        "AMERICANEXPRESS_2022_10K:34",
+        "PEPSICO_2022_10K:224"
+      ],
+      "page_alignment_overlap": [
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_01328",
+      "doc_name": "PEPSICO_2022_10K",
+      "question_type": "domain-relevant",
+      "reasoning": "Information extraction",
+      "gold_pages": [
+        77
+      ],
+      "gold_page_ranks_top10": [
+        null
+      ],
+      "retrieved_top10": [
+        "PEPSICO_2022_10K:75",
+        "AMD_2022_10K:4",
+        "PEPSICO_2022_10K:134",
+        "BOEING_2022_10K:67",
+        "AMERICANEXPRESS_2022_10K:33",
+        "AMERICANEXPRESS_2022_10K:82",
+        "BOEING_2022_10K:5",
+        "BOEING_2022_10K:65",
+        "AMERICANEXPRESS_2022_10K:100",
+        "PEPSICO_2022_10K:315"
+      ],
+      "page_alignment_overlap": [
+        1.0
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_03620",
+      "doc_name": "PEPSICO_2022_10K",
+      "question_type": "metrics-generated",
+      "reasoning": "Numerical reasoning",
+      "gold_pages": [
+        61,
+        63
+      ],
+      "gold_page_ranks_top10": [
+        null,
+        null
+      ],
+      "retrieved_top10": [
+        "PEPSICO_2022_10K:46",
+        "AMD_2022_10K:18",
+        "PEPSICO_2022_10K:7",
+        "PEPSICO_2022_10K:67",
+        "BOEING_2022_10K:19",
+        "AMERICANEXPRESS_2022_10K:139",
+        "AMERICANEXPRESS_2022_10K:114",
+        "PEPSICO_2022_10K:58",
+        "BOEING_2022_10K:18",
+        "AMD_2022_10K:22"
+      ],
+      "page_alignment_overlap": [
+        1.0,
+        0.994
+      ]
+    },
+    {
+      "financebench_id": "financebench_id_04481",
+      "doc_name": "PEPSICO_2022_10K",
+      "question_type": "metrics-generated",
+      "reasoning": "Numerical reasoning",
+      "gold_pages": [
+        61,
+        63
+      ],
+      "gold_page_ranks_top10": [
+        null,
+        null
+      ],
+      "retrieved_top10": [
+        "AMD_2022_10K:18",
+        "PEPSICO_2022_10K:46",
+        "PEPSICO_2022_10K:67",
+        "AMERICANEXPRESS_2022_10K:136",
+        "PEPSICO_2022_10K:57",
+        "PEPSICO_2022_10K:58",
+        "AMERICANEXPRESS_2022_10K:139",
+        "AMD_2022_10K:46",
+        "AMERICANEXPRESS_2022_10K:114",
+        "AMERICANEXPRESS_2022_10K:27"
+      ],
+      "page_alignment_overlap": [
+        1.0,
+        0.994
+      ]
+    }
+  ]
+}
