@@ -3,7 +3,7 @@
 Public 150-question sample by Patronus AI, CC BY-NC 4.0. The four-PDF,
 26-question subset was fixed before scoring. Source files stay outside Git.
 This measures evidence-page retrieval only, never answer or approval accuracy.
-Requires pypdf: python -m pip install 'pypdf>=5,<6'
+Requires pypdf 5.9.0 (`python -m pip install -e '.[dev]'`).
 """
 from __future__ import annotations
 
