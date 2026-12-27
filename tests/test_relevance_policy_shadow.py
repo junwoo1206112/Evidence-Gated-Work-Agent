@@ -1,6 +1,6 @@
 """Independent synthetic cases: annotations are not model or real-document results."""
-from app.services.relevance_policy_shadow import EvidenceReview as R
-from app.services.relevance_policy_shadow import assess
+from evals.shadow.relevance_policy_shadow import EvidenceReview as R
+from evals.shadow.relevance_policy_shadow import assess
 
 
 def test_direct_reviews_cover_composite_question_only_as_candidate():

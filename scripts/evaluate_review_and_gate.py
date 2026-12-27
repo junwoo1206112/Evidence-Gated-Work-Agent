@@ -16,8 +16,8 @@ sys.path.insert(0, str(ROOT))
 from app.config import Settings
 from app.services.corpus import Corpus, CorpusDocument
 from app.services.evidence_gate import EvidenceGate
-from app.services.relevance_policy_shadow import EvidenceReview, assess
 from app.services.retrieval import Retriever
+from evals.shadow.relevance_policy_shadow import EvidenceReview, assess
 
 AS_OF = date(2026, 12, 6)
 

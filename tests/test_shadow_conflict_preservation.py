@@ -4,8 +4,8 @@ from pathlib import Path
 from app.config import Settings
 from app.services.corpus import Corpus, CorpusDocument
 from app.services.evidence_gate import EvidenceGate
-from app.services.relevance_candidate_shadow import select
 from app.services.retrieval import Retriever
+from evals.shadow.relevance_candidate_shadow import select
 
 
 def test_filtered_contradiction_still_visible_to_full_corpus_conflict_scan():

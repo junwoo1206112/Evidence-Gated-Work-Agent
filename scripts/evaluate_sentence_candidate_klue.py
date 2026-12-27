@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.config import Settings
 from app.services.llm_proposal import _DenyRedirect, build_provider
-from app.services.sentence_candidate_shadow import VERSION, select
+from evals.shadow.sentence_candidate_shadow import VERSION, select
 from scripts.evaluate_klue_mrc_quote import DATASET_URL
 
 

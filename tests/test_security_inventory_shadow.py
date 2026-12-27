@@ -1,7 +1,7 @@
 from dataclasses import replace
 
-from app.services.manifest_auth_shadow import sign, verify
-from app.services.policy_inventory_shadow import inspect
+from evals.shadow.manifest_auth_shadow import sign, verify
+from evals.shadow.policy_inventory_shadow import inspect
 from tests.test_conflict_guard_shadow import setup_case
 
 
