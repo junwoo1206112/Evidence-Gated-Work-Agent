@@ -244,6 +244,7 @@ docker compose up --build -d
 - [소스 맵과 라이선스 확인](docs/source-map.md)
 - [한국어 검색 설계와 ablation](docs/retrieval.md)
 - [검증 기록 (pytest·평가·Docker)](docs/verification.md)
+- [인수 기록 — 2026-12-28 경화 시리즈](docs/handover-2026-12-28.md)
 - [고정 평가 결과](evals/results.md)
 - [OpenSpec change](openspec/changes/build-evidence-gated-work-agent/proposal.md)
 
