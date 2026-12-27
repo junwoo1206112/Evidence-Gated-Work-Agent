@@ -6,8 +6,8 @@ import pytest
 
 from app.domain.models import GatePass
 from app.services.corpus import CorpusDocument
-from app.services.retrieval import RetrievalHit
 from app.services.planner import build_plan
+from app.services.retrieval import RetrievalHit
 from tests.conftest import CONFLICT_REQUEST, LOW_SCORE_REQUEST, SUFFICIENT_REQUEST
 
 AS_OF = date(2026, 11, 17)

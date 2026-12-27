@@ -4,6 +4,7 @@ Public-tier synthetic records on an explicitly test-only host are counterfactual
 fixtures; they are not real sources and are never loaded by the application.
 """
 from __future__ import annotations
+
 import json
 import sys
 from dataclasses import replace
@@ -15,8 +16,8 @@ sys.path.insert(0, str(ROOT))
 from app.config import Settings
 from app.services.corpus import Corpus, CorpusDocument
 from app.services.evidence_gate import EvidenceGate
-from app.services.retrieval import Retriever
 from app.services.relevance_policy_shadow import EvidenceReview, assess
+from app.services.retrieval import Retriever
 
 AS_OF = date(2026, 12, 6)
 

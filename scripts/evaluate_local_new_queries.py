@@ -10,15 +10,16 @@ import tempfile
 import time
 import urllib.request
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from fastapi.testclient import TestClient
+
 from app.config import Settings
 from app.main import create_app
-from app.services.llm_proposal import local_endpoint_valid, _DenyRedirect
+from app.services.llm_proposal import _DenyRedirect, local_endpoint_valid
 
 CASES_PATH = ROOT / "evals/local_model_new_queries.json"
 
@@ -84,7 +85,7 @@ def evaluate(model: str, base_url: str, timeout: float) -> dict:
                 records.append(item)
                 print(json.dumps(item, ensure_ascii=False), flush=True)
     decisions = Counter(x["decision"] for x in records if "decision" in x)
-    return {"kind": "local_new_query_evaluation", "date_utc": datetime.now(timezone.utc).isoformat(),
+    return {"kind": "local_new_query_evaluation", "date_utc": datetime.now(UTC).isoformat(),
             "model": model, "model_digest": model_info.get("digest"), "python": platform.python_version(),
             "case_set_sha256": hashlib.sha256(raw_cases).hexdigest(), "case_version": spec["version"],
             "scope": "새 질의이지만 기존 14문서 공유; 3개는 사전 게이트 검사로 선별; 독립 데이터셋 아님",

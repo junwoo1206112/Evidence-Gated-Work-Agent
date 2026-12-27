@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Callable
 
 from app.textutil import canonical_json, sha256_text
 
@@ -14,7 +14,7 @@ GATE_POLICY_REVISION = "evidence-gate-v1"
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 @dataclass(frozen=True)
@@ -52,8 +52,8 @@ class Settings:
     def now(self) -> datetime:
         value = self.clock()
         if value.tzinfo is None:
-            value = value.replace(tzinfo=timezone.utc)
-        return value.astimezone(timezone.utc)
+            value = value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)
 
     def today(self) -> date:
         return self.now().date()
@@ -75,11 +75,11 @@ class Settings:
     def gate_config_hash(self) -> str:
         return sha256_text(canonical_json(self.gate_config_payload()))
 
-    def with_clock(self, clock: Callable[[], datetime]) -> "Settings":
+    def with_clock(self, clock: Callable[[], datetime]) -> Settings:
         return replace(self, clock=clock)
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         root = Path(__file__).resolve().parents[1]
         db_path = Path(os.environ.get("EGWA_DB_PATH", str(root / "data" / "evidence_gated.db")))
         corpus_path = Path(

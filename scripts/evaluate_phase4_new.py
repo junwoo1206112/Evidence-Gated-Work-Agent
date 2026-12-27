@@ -1,5 +1,6 @@
 """Reproducible offline synthetic comparison; NEVER production evidence."""
 from __future__ import annotations
+
 import hashlib
 import json
 import sys
@@ -11,8 +12,8 @@ sys.path.insert(0, str(ROOT))
 from app.config import Settings
 from app.services.corpus import Corpus, CorpusDocument
 from app.services.evidence_gate import EvidenceGate
-from app.services.retrieval import Retriever
 from app.services.relevance_candidate_shadow import select
+from app.services.retrieval import Retriever
 
 FIXTURE = ROOT / "evals/phase4_new_synthetic_v1.json"
 

@@ -5,9 +5,9 @@ may grant access to planning, approval, execution, or model calls.
 """
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from collections.abc import Iterable
-import re
 from typing import Any
 
 from app.services.retrieval import STOPWORDS, strip_particle

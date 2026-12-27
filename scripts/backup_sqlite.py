@@ -37,17 +37,21 @@ def backup(source: Path, destination: Path) -> dict:
     destination.parent.mkdir(parents=True, exist_ok=True)
     source_counts = _inspect(source)
     try:
-        with closing(sqlite3.connect(f"file:{source.as_posix()}?mode=ro", uri=True)) as src:
-            with closing(sqlite3.connect(destination)) as dst:
-                src.backup(dst)
+        with (
+            closing(sqlite3.connect(f"file:{source.as_posix()}?mode=ro", uri=True)) as src,
+            closing(sqlite3.connect(destination)) as dst,
+        ):
+            src.backup(dst)
         backup_counts = _inspect(destination)
         if backup_counts != source_counts:
             raise ValueError("row counts changed while backing up; retry from a quiet source")
         with tempfile.TemporaryDirectory() as directory:
             restored = Path(directory) / "restore-probe.db"
-            with closing(sqlite3.connect(destination)) as src:
-                with closing(sqlite3.connect(restored)) as dst:
-                    src.backup(dst)
+            with (
+                closing(sqlite3.connect(destination)) as src,
+                closing(sqlite3.connect(restored)) as dst,
+            ):
+                src.backup(dst)
             if _inspect(restored) != backup_counts:
                 raise ValueError("restore probe differs from backup")
     except Exception:

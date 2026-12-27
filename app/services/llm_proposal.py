@@ -7,9 +7,8 @@ proposal may be displayed as grounded or must be held for review.
 """
 from __future__ import annotations
 
-import json
 import http.client
-import socket
+import json
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -91,7 +90,7 @@ class OpenAICompatibleProposalProvider:
             response_body = json.loads(response_bytes.decode("utf-8"))
             raw = response_body["choices"][0]["message"]["content"]
             proposal = json.loads(raw)
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, socket.timeout, ConnectionError, http.client.HTTPException):
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException):
             return ProposalResult(self.provider_name, self.model, "UNAVAILABLE", "provider_unavailable", None, input_hash, _hash_text(raw))
         except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError):
             return ProposalResult(self.provider_name, self.model, "HOLD", "malformed_provider_response", None, input_hash, _hash_text(raw))

@@ -1,11 +1,12 @@
 """Opt-in local-only adapter experiment with synthetic evidence; no gate."""
 from __future__ import annotations
+
 import hashlib
 import json
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -42,7 +43,7 @@ def evaluate(fixture_path: Path = FIXTURE) -> dict:
                      "provider": result.provider, "input_sha256": result.input_sha256,
                      "output_sha256": result.output_sha256})
         print(json.dumps(rows[-1], ensure_ascii=False), flush=True)
-    return {"date_utc": datetime.now(timezone.utc).isoformat(), "model": model,
+    return {"date_utc": datetime.now(UTC).isoformat(), "model": model,
             "model_digest": info.get("digest"), "fixture_sha256": hashlib.sha256(raw).hexdigest(),
             "case_count": len(rows), "timeout_seconds": 30, "cases": rows,
             "scope": "actual local adapter only; synthetic evidence; no gate, approval, execution, or external API"}

@@ -1,4 +1,5 @@
-from app.services.review_consensus_shadow import Reviewer, SpanReview as S, assess
+from app.services.review_consensus_shadow import Reviewer, assess
+from app.services.review_consensus_shadow import SpanReview as S
 
 
 def reviewers(left, right):

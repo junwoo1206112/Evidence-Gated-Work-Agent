@@ -10,8 +10,8 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
 import uvicorn
+from fastapi.testclient import TestClient
 
 from app.sandbox_ticket_service import create_app
 from app.services.sandbox_ticket_bridge import SandboxTicketBridge, SandboxTicketError

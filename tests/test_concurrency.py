@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from fastapi.testclient import TestClient
 
-from tests.conftest import approve, create_run, run_id_of, review_all_clear
+from tests.conftest import approve, create_run, review_all_clear, run_id_of
 
 
 def _execute_in_new_client(app, run_id: str, key: str) -> tuple[int, str | None]:

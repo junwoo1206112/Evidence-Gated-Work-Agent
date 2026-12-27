@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import json
 import hashlib
 import hmac
+import json
 import logging
 import re
 import sqlite3
@@ -26,12 +26,16 @@ from app.domain.models import (
 from app.domain.state import assert_transition, status_label
 from app.errors import AppError, not_found, state_conflict
 from app.services.audit import AuditLog
-from app.services.corpus import Corpus
 from app.services.conflict_manifest import capture as capture_conflict_manifest
-from app.services.evidence_gate import EvidenceGate
+from app.services.corpus import Corpus
 from app.services.evidence_context import build_context
+from app.services.evidence_gate import EvidenceGate
 from app.services.execution import ExecutionPolicyError, MockExecutor, SimulatedFailure
-from app.services.llm_proposal import ProposalResult, build_provider, local_endpoint_valid
+from app.services.llm_proposal import (
+    ProposalResult,
+    build_provider,
+    local_endpoint_valid,
+)
 from app.services.planner import DEMO_MODES, build_plan, compute_plan_hash
 from app.services.retrieval import Retriever
 from app.textutil import canonical_json, normalize_text, sha256_text
@@ -113,7 +117,7 @@ class WorkflowService:
             as_of=as_of.isoformat(), corpus_hash=self.corpus.sha256,
             config_hash=self.gate.config_hash, scan_floor=self.settings.conflict_scan_floor)
         gate_result = self.gate.evaluate(run_id, hits, as_of)
-        fingerprint = self.gate.fingerprint(gate_result.checks)
+        self.gate.fingerprint(gate_result.checks)
 
         gate_pass: GatePass | None = None
         plan_payload: dict[str, Any] | None = None

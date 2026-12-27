@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+
 from app.services.llm_proposal import verify_proposal
 
 

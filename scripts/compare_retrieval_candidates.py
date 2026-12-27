@@ -10,9 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from fastapi.testclient import TestClient
+
 from app.config import Settings
 from app.main import create_app
-import app.services.retrieval as retrieval
+from app.services import retrieval
 
 FILES = (ROOT / "evals/local_model_new_queries.json", ROOT / "evals/retrieval_holdout_2026-12-06.json")
 CANDIDATE = frozenset({"관한", "내용"})

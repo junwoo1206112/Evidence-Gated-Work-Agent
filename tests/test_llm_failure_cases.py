@@ -1,5 +1,4 @@
 """Offline regression checks; no LLM model or external API is contacted."""
-import socket
 from types import SimpleNamespace
 
 import pytest
@@ -41,7 +40,7 @@ def test_malformed_provider_http_response_fails_closed(tmp_path, monkeypatch, bo
 
 def test_timeout_fails_closed(tmp_path, monkeypatch):
     def timeout(*args, **kwargs):
-        raise socket.timeout("test timeout")
+        raise TimeoutError("test timeout")
     monkeypatch.setattr("urllib.request.urlopen", timeout)
     placeholder = "fake-test-token"
     provider = OpenAICompatibleProposalProvider(Settings(db_path=tmp_path / "test.db", corpus_path=CORPUS_PATH,

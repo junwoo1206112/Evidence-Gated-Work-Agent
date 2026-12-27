@@ -1,12 +1,13 @@
 from datetime import date
 from pathlib import Path
+
 import pytest
 
 from app.config import Settings
+from app.services.conflict_guard_shadow import compare
 from app.services.corpus import Corpus, CorpusDocument
 from app.services.evidence_gate import EvidenceGate
 from app.services.relevance_candidate_shadow import select
-from app.services.conflict_guard_shadow import compare
 from app.services.retrieval import Retriever
 
 

@@ -4,7 +4,7 @@ import json
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.config import Settings
 from app.services.llm_proposal import _DenyRedirect, build_provider
-from app.services.sentence_candidate_shadow import select, VERSION
+from app.services.sentence_candidate_shadow import VERSION, select
 from scripts.evaluate_klue_mrc_quote import DATASET_URL
 
 
@@ -52,7 +52,7 @@ def evaluate():
                           seconds=round(time.monotonic() - start, 2))
         results.append(result)
         print(json.dumps(result, ensure_ascii=False), flush=True)
-    return {"timestamp_utc": datetime.now(timezone.utc).isoformat(), "model": "qwen2.5:3b",
+    return {"timestamp_utc": datetime.now(UTC).isoformat(), "model": "qwen2.5:3b",
             "model_digest": model.get("digest"), "dataset_sha256": hashlib.sha256(raw).hexdigest(),
             "dataset": "KLUE-MRC validation rows 0-2, CC BY-SA 4.0", "candidate_version": VERSION,
             "scope": "exploratory same 3 previously used rows; direct adapter; no gate, approval or execution",

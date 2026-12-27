@@ -1,5 +1,6 @@
 import io
 import json
+
 from app.services.llm_proposal import ProposalResult
 from scripts import evaluate_phase5_full_synthetic as script
 

@@ -1,6 +1,8 @@
 import sqlite3
+
 import pytest
-from app.services.retrieval_manifest_shadow import capture, store, revalidate
+
+from app.services.retrieval_manifest_shadow import capture, revalidate, store
 from tests.test_conflict_guard_shadow import setup_case
 
 
@@ -9,7 +11,7 @@ def test_isolated_persistence_and_context_revalidation():
     data, digest = capture(hits, corpus_sha256="corpus", config_hash="config", policy_version="v1", as_of="2026-12-06")
     db = sqlite3.connect(":memory:")
     store(db, "run", data)
-    args = dict(expected_hash=digest, corpus_sha256="corpus", config_hash="config", policy_version="v1", as_of="2026-12-06")
+    args = {"expected_hash": digest, "corpus_sha256": "corpus", "config_hash": "config", "policy_version": "v1", "as_of": "2026-12-06"}
     assert revalidate(db, "run", **args)["status"] == "REVIEW_ONLY"
     assert revalidate(db, "run", **{**args, "policy_version": "v2"})["reason"] == "context_changed"
     assert revalidate(db, "run", **{**args, "corpus_sha256": "other"})["reason"] == "context_changed"

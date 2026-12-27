@@ -1,5 +1,6 @@
 """Compare a shadow exclusion filter using synthetic fixed cases, no gate call."""
 from __future__ import annotations
+
 import json
 import sys
 from pathlib import Path
@@ -7,8 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.services.corpus import Corpus, CorpusDocument
-from app.services.retrieval import Retriever
 from app.services.relevance_candidate_shadow import VERSION, select
+from app.services.retrieval import Retriever
 
 
 def evaluate() -> list[dict]:

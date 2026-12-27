@@ -1,8 +1,9 @@
 from dataclasses import replace
 
 from fastapi.testclient import TestClient
+
 from app.main import create_app
-from tests.conftest import create_run, approve, execute
+from tests.conftest import approve, create_run, execute
 
 
 def test_review_required_before_approval_and_execution(settings):
@@ -36,9 +37,10 @@ def test_missing_key_and_legacy_fail_closed(settings):
 
 
 def test_missing_start_date_is_incomplete_metadata():
+    import json
+
     from app.services.conflict_manifest import capture
     from app.services.corpus import CorpusDocument
-    import json
     doc = CorpusDocument("d", "title", "section", "https://example.com", "public_summary", "text", "text", "key", "scope", "value", None, None, "", "")
     raw, _ = capture("q", [], [doc], as_of="2026-01-01", corpus_hash="hash", config_hash="config", scan_floor=0.3)
     assert json.loads(raw)["missing_metadata"] == ["d"]

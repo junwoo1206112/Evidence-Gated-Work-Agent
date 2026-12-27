@@ -5,7 +5,7 @@ from datetime import date
 
 import pytest
 
-from app.services.planner import ALLOWED_ACTIONS, compute_plan_hash, build_plan
+from app.services.planner import ALLOWED_ACTIONS, build_plan, compute_plan_hash
 from app.textutil import canonical_json
 from tests.conftest import SUFFICIENT_REQUEST
 

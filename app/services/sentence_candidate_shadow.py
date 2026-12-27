@@ -1,6 +1,9 @@
 """Non-authoritative literal sentence candidates; never an evidence gate."""
 from __future__ import annotations
+
+import itertools
 import re
+
 from app.services.retrieval import Retriever, strip_particle
 from app.textutil import words
 
@@ -19,7 +22,7 @@ def select(query: str, text: str, limit: int = 3) -> list[dict]:
     terms = set(Retriever.query_terms(query))
     boundaries = [0] + [m.end() for m in BOUNDARY.finditer(text)] + [len(text)]
     candidates = []
-    for start, end in zip(boundaries, boundaries[1:]):
+    for start, end in itertools.pairwise(boundaries):
         fragment = text[start:end].strip()
         if not fragment:
             continue

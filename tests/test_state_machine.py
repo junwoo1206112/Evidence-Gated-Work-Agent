@@ -12,7 +12,6 @@ from app.domain.state import (
     status_label,
 )
 
-
 EXPECTED_TRANSITIONS = {
     "DRAFT": {"RETRIEVING"},
     "RETRIEVING": {"EVIDENCE_INSUFFICIENT", "PENDING_APPROVAL"},

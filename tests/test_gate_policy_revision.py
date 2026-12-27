@@ -1,5 +1,4 @@
-from app.config import Settings
-from tests.conftest import create_run, run_id_of, approve
+from tests.conftest import approve, create_run, run_id_of
 
 
 def test_revision_change_updates_hash_and_blocks_existing_run(client, service, monkeypatch):

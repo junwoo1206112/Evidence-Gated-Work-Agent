@@ -7,8 +7,9 @@ import uuid
 
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
-from app.textutil import canonical_json
+
 from app.services.sandbox_ticket_bridge import KEY_PATTERN
+from app.textutil import canonical_json
 
 
 class TicketRequest(BaseModel):

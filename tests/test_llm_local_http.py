@@ -10,7 +10,12 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
-from tests.conftest import CORPUS_PATH, INSUFFICIENT_REQUEST, SUFFICIENT_REQUEST, run_id_of
+from tests.conftest import (
+    CORPUS_PATH,
+    INSUFFICIENT_REQUEST,
+    SUFFICIENT_REQUEST,
+    run_id_of,
+)
 
 
 @pytest.fixture

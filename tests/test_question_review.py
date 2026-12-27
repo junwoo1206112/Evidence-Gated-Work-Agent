@@ -1,5 +1,4 @@
-import json
-from tests.conftest import create_run, run_id_of
+from tests.conftest import create_run
 
 
 def save(client, run_id, items, confirmed=True):

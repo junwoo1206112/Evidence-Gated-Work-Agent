@@ -1,7 +1,9 @@
 import io
 import json
-import pytest
 from types import SimpleNamespace
+
+import pytest
+
 from scripts import evaluate_klue_mrc_quote as script
 
 

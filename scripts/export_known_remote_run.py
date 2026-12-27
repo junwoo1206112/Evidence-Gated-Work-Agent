@@ -13,7 +13,6 @@ from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import urlopen
 
-
 RUN_ID = re.compile(r"run_[0-9a-f]{32}\Z")
 
 
@@ -32,7 +31,7 @@ def export_run(base_url: str, run_id: str, destination: Path) -> dict:
     if payload.get("run", {}).get("run_id") != run_id:
         raise ValueError("remote response has a different run ID")
     if not isinstance(payload.get("audit"), list) or not isinstance(payload.get("evidence"), list):
-        raise ValueError("remote response is missing audit or evidence")
+        raise TypeError("remote response is missing audit or evidence")
     data = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True).encode("utf-8") + b"\n"
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("xb") as file:

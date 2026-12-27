@@ -6,13 +6,14 @@ import json
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from fastapi.testclient import TestClient
+
 from app.config import Settings
 from app.main import create_app
 from app.services.llm_proposal import local_endpoint_valid
@@ -76,7 +77,7 @@ def main() -> int:
                         ).fetchone()[0]
                 results.append(item)
                 print(json.dumps(item, ensure_ascii=False), flush=True)
-    print(json.dumps({"kind": "actual_local_model_smoke", "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+    print(json.dumps({"kind": "actual_local_model_smoke", "timestamp_utc": datetime.now(UTC).isoformat(),
                       "model": args.model, "case_count": len(results), "cases": results}, ensure_ascii=False), flush=True)
     passed = all((x["http_status"] == 200 and x.get("pending_approval") and x.get("approval_absent")
                   and x.get("executions") == 0 and x.get("preapproval_execute_http") == 409)

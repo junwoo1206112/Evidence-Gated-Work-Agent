@@ -1,14 +1,17 @@
 from __future__ import annotations
 
-from tests.conftest import review_all_clear
-
 import sqlite3
 from datetime import timedelta
 
 import pytest
 
 from app.db import Database, DatabaseError
-from tests.conftest import SUFFICIENT_REQUEST, create_run, approve, run_id_of
+from tests.conftest import (
+    approve,
+    create_run,
+    review_all_clear,
+    run_id_of,
+)
 
 
 def test_schema_init_is_idempotent(settings) -> None:
@@ -38,15 +41,13 @@ def test_schema_version_mismatch_fails_fast(tmp_path) -> None:
 def test_audit_events_are_append_only(client, service) -> None:
     response = create_run(client)
     run_id = run_id_of(response)
-    with pytest.raises(sqlite3.IntegrityError):
-        with service.db.transaction() as connection:
-            connection.execute(
-                "UPDATE audit_events SET payload_json = '{}' WHERE run_id = ? AND seq = 1",
-                (run_id,),
-            )
-    with pytest.raises(sqlite3.IntegrityError):
-        with service.db.transaction() as connection:
-            connection.execute("DELETE FROM audit_events WHERE run_id = ? AND seq = 1", (run_id,))
+    with pytest.raises(sqlite3.IntegrityError), service.db.transaction() as connection:
+        connection.execute(
+            "UPDATE audit_events SET payload_json = '{}' WHERE run_id = ? AND seq = 1",
+            (run_id,),
+        )
+    with pytest.raises(sqlite3.IntegrityError), service.db.transaction() as connection:
+        connection.execute("DELETE FROM audit_events WHERE run_id = ? AND seq = 1", (run_id,))
     assert service.audit.verify_chain(run_id).valid
 
 
@@ -68,17 +69,16 @@ def test_state_and_audit_roll_back_together(client, service) -> None:
     run_id = run_id_of(create_run(client))
     before = service.db.count_rows(run_id)
     now = service._iso(service.settings.now())
-    with pytest.raises(RuntimeError):
-        with service.db.transaction() as connection:
-            service._transition(
-                connection,
-                run_id,
-                "PENDING_APPROVAL",
-                "APPROVED",
-                now,
-                reason="rollback_test",
-            )
-            raise RuntimeError("force rollback")
+    with pytest.raises(RuntimeError), service.db.transaction() as connection:
+        service._transition(
+            connection,
+            run_id,
+            "PENDING_APPROVAL",
+            "APPROVED",
+            now,
+            reason="rollback_test",
+        )
+        raise RuntimeError("force rollback")
     after = service.db.count_rows(run_id)
     assert after == before
     assert service.get_run(run_id)["run"]["status"] == "PENDING_APPROVAL"

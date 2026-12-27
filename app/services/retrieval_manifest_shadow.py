@@ -4,6 +4,7 @@ Its SHA-256 is an integrity comparison, not authentication. Trust requires an
 independently protected anchor; arbitrary caller-provided hashes are not proof.
 """
 from __future__ import annotations
+
 import hashlib
 import json
 import math

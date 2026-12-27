@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+
 from app.services.relevance_candidate_shadow import select
 from scripts.evaluate_relevance_candidate import evaluate
 

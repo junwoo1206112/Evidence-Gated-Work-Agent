@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import ipaddress
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Iterable
+from typing import Any
 from urllib.parse import urlsplit
 
 from app.config import Settings
@@ -166,7 +167,7 @@ class EvidenceGate:
         except (TypeError, ValueError) as exc:
             raise ValueError(f"저장된 evidence snapshot이 손상되었습니다: {record.document_id}") from exc
         if not isinstance(snapshot, dict):
-            raise ValueError(f"저장된 evidence snapshot 형식이 잘못되었습니다: {record.document_id}")
+            raise TypeError(f"저장된 evidence snapshot 형식이 잘못되었습니다: {record.document_id}")
         return snapshot
 
     @staticmethod
@@ -468,6 +469,4 @@ class EvidenceGate:
         end = parse_date(document.effective_to)
         if start and as_of < start:
             return False
-        if end and as_of > end:
-            return False
-        return True
+        return not (end and as_of > end)

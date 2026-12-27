@@ -1,5 +1,6 @@
 """Offline diagnostic: ranker versus an oracle annotation filter, not a gate."""
 from __future__ import annotations
+
 import hashlib
 import json
 import sys

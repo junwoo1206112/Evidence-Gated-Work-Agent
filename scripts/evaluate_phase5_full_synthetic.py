@@ -1,20 +1,23 @@
 """Isolated end-to-end local model exercise with COUNTERFACTUAL public-tier fixtures."""
 from __future__ import annotations
-import json
+
 import hashlib
+import json
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+import urllib.request
+
 from fastapi.testclient import TestClient
+
 from app.config import Settings
 from app.main import create_app
 from app.services.llm_proposal import _DenyRedirect
-import urllib.request
 
 FIXTURE = ROOT / "evals/phase4_new_synthetic_v1.json"
 
@@ -73,7 +76,7 @@ def evaluate() -> dict:
                                  "execution_count": len(result["executions"])})
                 results.append(item)
                 print(json.dumps(item, ensure_ascii=False), flush=True)
-    return {"timestamp_utc": datetime.now(timezone.utc).isoformat(), "model": "qwen2.5:3b",
+    return {"timestamp_utc": datetime.now(UTC).isoformat(), "model": "qwen2.5:3b",
             "model_digest": info.get("digest"), "fixture_sha256": hashlib.sha256(raw).hexdigest(),
             "scope": "isolated synthetic public-tier fixture, not actual public sources; no approval or execution",
             "cases": results}

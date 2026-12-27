@@ -6,8 +6,17 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
-from app.services.llm_proposal import OpenAICompatibleProposalProvider, ProposalResult, verify_proposal
-from tests.conftest import CORPUS_PATH, INSUFFICIENT_REQUEST, SUFFICIENT_REQUEST, run_id_of
+from app.services.llm_proposal import (
+    OpenAICompatibleProposalProvider,
+    ProposalResult,
+    verify_proposal,
+)
+from tests.conftest import (
+    CORPUS_PATH,
+    INSUFFICIENT_REQUEST,
+    SUFFICIENT_REQUEST,
+    run_id_of,
+)
 
 
 @dataclass
@@ -185,7 +194,6 @@ def test_each_citation_must_contain_quote(client, service) -> None:
 
 
 def test_oversized_provider_response_is_held(service, monkeypatch) -> None:
-    from app.services.llm_proposal import MAX_PROVIDER_RESPONSE_BYTES
 
     class Response:
         def read(self, size):

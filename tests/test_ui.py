@@ -1,6 +1,6 @@
 ﻿from __future__ import annotations
 
-from tests.conftest import SUFFICIENT_REQUEST, approve, create_run, run_id_of
+from tests.conftest import approve, create_run, run_id_of
 
 
 def test_home_page_has_honest_notice_and_presets(client) -> None:

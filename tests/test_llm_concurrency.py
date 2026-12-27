@@ -4,7 +4,7 @@ from threading import Event
 from fastapi.testclient import TestClient
 
 from app.services.llm_proposal import ProposalResult
-from tests.conftest import approve, create_run, run_id_of, review_all_clear
+from tests.conftest import approve, create_run, review_all_clear, run_id_of
 
 
 def result(decision):

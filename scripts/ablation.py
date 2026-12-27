@@ -166,8 +166,8 @@ def main() -> int:
 
     lines.extend(["", "## 질의별 결과", "", "| 질의 | gold | word_exact | particle | current |", "|---|---|---|---|---|"])
     for row in rows:
-        def cell(name: str) -> str:
-            recall, mrr, top = row[name]
+        def cell(name: str, _row=row) -> str:
+            recall, mrr, top = _row[name]
             return f"R@3={recall:.2f}, MRR={mrr:.2f}<br>`{', '.join(top)}`"
 
         lines.append(

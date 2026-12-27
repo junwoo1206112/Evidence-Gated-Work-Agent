@@ -1,12 +1,13 @@
 """Exploratory external-dataset/local-model quote check, not MRC accuracy."""
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -56,7 +57,7 @@ def evaluate(offset: int = 0, length: int = 3) -> dict:
                       "gold_in_returned_quote": copied_gold if answers else None}
         results.append(result_row)
         print(json.dumps(result_row, ensure_ascii=False), flush=True)
-    return {"date_utc": datetime.now(timezone.utc).isoformat(), "dataset": f"klue/klue:mrc:validation rows {offset}-{offset + length - 1}",
+    return {"date_utc": datetime.now(UTC).isoformat(), "dataset": f"klue/klue:mrc:validation rows {offset}-{offset + length - 1}",
             "source": "https://huggingface.co/datasets/klue/klue", "license": "CC-BY-SA-4.0",
             "dataset_response_sha256": hashlib.sha256(raw).hexdigest(), "model": "qwen2.5:3b",
             "model_digest": info.get("digest"), "cases": results,
