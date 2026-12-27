@@ -23,13 +23,12 @@ class TicketExecution(BaseModel):
     idempotency_key: str = Field(min_length=8, max_length=64)
 
 
-def create_app(settings=None):
-    app = create_base_app(settings)
+def create_app():
+    app = create_base_app()
     # Fixed origin: never accept a URL from a model or caller. This is only a
     # local synthetic evidence workflow and has process-local approvals.
     origin = os.getenv("EGWA_LOCAL_TICKET_ORIGIN", "http://127.0.0.1:9009")
     bridge = SandboxTicketBridge(app.state.service, origin)
-    app.state.ticket_bridge = bridge
 
     def local(request: Request):
         if request.client is None or request.client.host not in {"127.0.0.1", "::1", "testclient"}:

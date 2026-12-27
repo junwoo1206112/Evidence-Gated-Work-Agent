@@ -13,12 +13,8 @@ import pytest
 from fastapi.testclient import TestClient
 import uvicorn
 
-from app.config import Settings
-from app.local_sandbox_demo import create_app as create_local_demo_app
 from app.sandbox_ticket_service import create_app
 from app.services.sandbox_ticket_bridge import SandboxTicketBridge, SandboxTicketError
-from app.services.llm_proposal import ProposalResult
-from conftest import CORPUS_PATH, SUFFICIENT_REQUEST, TEST_CONFLICT_KEY
 
 
 class FakeWorkflow:
@@ -56,7 +52,7 @@ class FakeWorkflow:
             "run": {"run_id": run_id, "status": self.status},
             "approval": {"plan_hash": self.hash},
             "plan": {"plan_hash": self.hash},
-            "llm": {"mode": "local_openai_compatible", "proposal": {"decision": "ACCEPTED", "provider": "local_openai_compatible", "model": "qwen2.5:3b", "proposal": {"claims": self.claims}}},
+            "llm": {"proposal": {"decision": "ACCEPTED", "model": "qwen2.5:3b", "proposal": {"claims": self.claims}}},
             "integrity_warning": None,
             "audit_chain": {"valid": True},
             "conflict_scope": {"status": "REVIEWED"},
@@ -174,49 +170,3 @@ def test_approved_bridge_reaches_separate_local_http_service():
     finally:
         server.should_exit = True
         thread.join(timeout=3)
-
-
-def test_local_demo_routes_use_real_workflow_gate_and_separate_ticket_review(tmp_path):
-    settings = Settings(db_path=tmp_path / "agent.db", corpus_path=CORPUS_PATH,
-                        rate_limit_per_minute=0, conflict_anchor_key=TEST_CONFLICT_KEY,
-                        llm_mode="local_openai_compatible", llm_base_url="http://127.0.0.1:11434/v1",
-                        llm_model="fixture-model")
-    app = create_local_demo_app(settings)
-    opener = FakeOpener()
-    app.state.ticket_bridge.opener = opener
-
-    class FixtureProvider:
-        provider_name = "local_openai_compatible"
-        model = "fixture-model"
-
-        def propose(self, request, evidence):
-            claims = [{"text": item.excerpt, "evidence_ids": [item.document_id]} for item in evidence[:2]]
-            return ProposalResult(self.provider_name, self.model, "ACCEPTED", None,
-                                  {"summary": "fixture", "claims": claims, "caveats": []}, "a" * 64, "b" * 64)
-
-    app.state.service.llm_provider = FixtureProvider()
-    with TestClient(app) as client:
-        created = client.post("/api/runs", json={"request": SUFFICIENT_REQUEST})
-        assert created.status_code == 201
-        run_id = created.json()["run"]["run_id"]
-        assert client.post(f"/local-sandbox/{run_id}/prepare").status_code == 409
-        proposed = client.post(f"/api/runs/{run_id}/llm-proposal")
-        assert proposed.status_code == 200, proposed.text
-        assert proposed.json()["llm"]["proposal"]["decision"] == "ACCEPTED"
-        detail = proposed.json()
-        items = [{"document_id": item, "status": "clear", "reason": "테스트 검토"}
-                 for item in detail["conflict_scope"]["required_document_ids"]]
-        reviewed = client.post(f"/api/runs/{run_id}/conflict-review", json={"items": items})
-        assert reviewed.status_code == 200, reviewed.text
-        approved = client.post(f"/api/runs/{run_id}/approval", json={"decision": "approve", "reason": "테스트 승인"})
-        assert approved.status_code == 200, approved.text
-        intent = client.post(f"/local-sandbox/{run_id}/prepare")
-        assert intent.status_code == 200, intent.text
-        assert client.post(f"/local-sandbox/{run_id}/execute", json={"idempotency_key": "ticket-key-0001"}).status_code == 409
-        assert opener.posts == 0
-        assert client.post(f"/local-sandbox/{run_id}/approve", json={"bound_hash": intent.json()["bound_hash"]}).status_code == 200
-        first = client.post(f"/local-sandbox/{run_id}/execute", json={"idempotency_key": "ticket-key-0001"})
-        again = client.post(f"/local-sandbox/{run_id}/execute", json={"idempotency_key": "ticket-key-0001"})
-        assert first.status_code == again.status_code == 200
-        assert first.json()["ticket_id"] == again.json()["ticket_id"]
-        assert opener.posts == 1

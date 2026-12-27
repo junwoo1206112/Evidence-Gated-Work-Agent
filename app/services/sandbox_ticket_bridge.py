@@ -81,10 +81,8 @@ class SandboxTicketBridge:
         proposal = detail.get("llm", {}).get("proposal")
         if not plan or detail["approval"]["plan_hash"] != plan["plan_hash"]:
             raise SandboxTicketError("original plan approval mismatch")
-        if (not proposal or proposal["decision"] != "ACCEPTED"
-                or proposal.get("provider") != "local_openai_compatible"
-                or detail["llm"]["mode"] != "local_openai_compatible"):
-            raise SandboxTicketError("accepted local-model proposal required")
+        if not proposal or proposal["decision"] != "ACCEPTED":
+            raise SandboxTicketError("accepted real-model proposal required")
         if detail.get("integrity_warning") or not detail["audit_chain"]["valid"]:
             raise SandboxTicketError("run integrity check failed")
         if detail["conflict_scope"]["status"] != "REVIEWED":

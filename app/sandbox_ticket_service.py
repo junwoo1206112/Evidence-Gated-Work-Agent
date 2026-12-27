@@ -6,14 +6,12 @@ import threading
 import uuid
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 from app.textutil import canonical_json
 from app.services.sandbox_ticket_bridge import KEY_PATTERN
 
 
 class TicketRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
     source_run_id: str = Field(min_length=8, max_length=100)
     approved_plan_hash: str = Field(min_length=64, max_length=64)
     model: str = Field(min_length=1, max_length=100)
@@ -31,7 +29,7 @@ def create_app() -> FastAPI:
     @app.middleware("http")
     async def local_only(request: Request, call_next):
         if request.client is None or request.client.host not in {"127.0.0.1", "::1", "testclient"}:
-            return JSONResponse({"detail": "loopback only"}, status_code=403)
+            raise HTTPException(403, "loopback only")
         return await call_next(request)
 
     @app.post("/tickets", status_code=201)

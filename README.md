@@ -6,18 +6,6 @@
 
 > **공개 데모 고지** — 기본 배포는 실제 조달·메일·결재·파일 시스템, LLM·외부 API·임베딩·벡터 DB를 호출하지 않습니다. LLM 모드를 명시적으로 활성화해도 LLM은 공개 근거를 바탕으로 한 **비권한 제안**만 만들며, 계획·승인·실행을 결정하거나 외부 업무를 실행하지 않습니다. 공개 호스팅의 SQLite는 재배포·재시작 시 초기화될 수 있으며 영속 감사 저장소로 주장하지 않습니다.
 
-## 실행 범위와 실제 모델 증거 · 2026-12-15
-
-| 경로 | 실제로 확인한 내용 | 범위 |
-|---|---|---|
-| 공개 데모 | 결정론 검색·승인·감사·모의 실행 | 기본 LLM **OFF**, 외부 도구 호출 없음 |
-| 로컬 모델 | Ollama `qwen2.5:3b` 실제 추론. [새 고정 질문 12건 평가](docs/local-model-challenge-2026-12-15.md): 게이트 기대 판정 11/12, 모델 호출 3건 중 인용 일치 1·보류 2 | 작성자 제작 질문·기존 14문서. 인용 일치는 사실성·질문 전체 충족의 증거가 아님 |
-| 도구 실행 | 기본 경로는 멱등 **mock** 실행. 별도 [로컬 티켓 API 증거](docs/local-sandbox-ticket-proof-2026-12-15.md)에서는 실제 loopback HTTP 생성·조회 1건을 확인 | 합성 샌드박스만 사용. 기본 Render·실제 고객 시스템에는 연결되지 않음 |
-
-로컬 재현: Ollama에서 모델을 미리 설치·기동한 뒤 `python scripts/evaluate_local_challenge.py --model qwen2.5:3b --timeout 120`을 실행합니다. [사례별 결과 JSON](evals/local_model_challenge_20261215_results.json), [35초 무음 자막 결과 영상](docs/media/local-model-evidence-walkthrough-20261215.webm), [이전 로컬 모델 검증](docs/optional-llm-proposal.md)을 함께 확인할 수 있습니다. 영상은 저장된 실제 결과를 설명하며 **실시간 추론 화면 녹화는 아닙니다.** 아래 기존 시연 영상도 LLM 장면을 포함하지 않습니다. **14/14는 결정론적 회귀 평가이며 LLM 품질 점수가 아닙니다.**
-
-승인과 실제 샌드박스 HTTP 경계를 함께 재현하려면 `python scripts/run_local_ticket_proof.py --model qwen2.5:3b --acknowledge-demo-review`를 실행합니다. 이 스크립트의 검토는 합성 데모용이며 사람 신원 인증이 아닙니다. [실행 결과](evals/local_ticket_proof_20261215.json)에 모델 digest, 승인 전 차단, 티켓 생성·조회·재호출 결과를 기록했습니다.
-
 🌐 **[라이브 데모 열기](https://evidence-gated-work-agent.onrender.com/)** — Render Free 인스턴스는 유휴 상태 뒤 첫 요청에 초기 지연이 발생할 수 있습니다.
 
 🎬 **[시연 영상 보기](https://github.com/junwoo1206112/Evidence-Gated-Work-Agent/releases/tag/portfolio-demo-v1)** — 근거 게이트, 승인 흐름, 감사 이력을 짧게 확인할 수 있습니다.
@@ -108,7 +96,7 @@ python -m evals.run_evals
 
 | 검증 | 결과 | 산출물 |
 |---|---|---|
-| pytest | **286 passed / 경고 1개** | 2026-12-15 로컬 전체 회귀; 선택형 LLM은 가짜 provider와 로컬 모의 HTTP 서버로 검사. 실제 로컬 모델 평가는 위 별도 결과 참조 |
+| pytest | **279 passed / 경고 1개** | 2026-12-15 로컬 전체 회귀; 선택형 LLM은 가짜 provider와 로컬 모의 HTTP 서버로 검사 |
 | 고정 평가 | **14/14** (dev 8, holdout 6) | `evals/results.json`, `evals/results.md`; 상충 판단은 자동 fixture이며 사람 검토 성능 평가가 아님 |
 | 브라우저 E2E | **PASS** (Playwright Chromium) | `docs/demo-approval-409.png`, `docs/demo-execution.png` |
 | 코퍼스 | 14문서 (공개 요약 10, 합성 fixture 4) | SHA-256 `9cecefc5…b16a9` |
