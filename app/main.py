@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import threading
@@ -117,24 +118,51 @@ class BodySizeLimitMiddleware:
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app, limit_per_minute: int, trust_proxy_headers: bool = False) -> None:
+    def __init__(
+        self,
+        app,
+        limit_per_minute: int,
+        trust_proxy_headers: bool = False,
+        window_seconds: float = 60.0,
+        sweep_interval_seconds: float = 60.0,
+        max_tracked_keys: int = 10_000,
+    ) -> None:
         super().__init__(app)
         self.limit = limit_per_minute
         self.trust_proxy_headers = trust_proxy_headers
+        self.window = window_seconds
+        self.sweep_interval = sweep_interval_seconds
+        self.max_tracked_keys = max_tracked_keys
         self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._last_sweep = float("-inf")
         self._lock = threading.Lock()
 
     def _client_key(self, request: Request) -> str:
         if self.trust_proxy_headers:
             forwarded = request.headers.get("x-forwarded-for")
             if forwarded:
-                # A trusted reverse proxy appends its own address to the right.
-                # The left-most non-empty value is the original client address.
-                return next(
-                    (hop.strip() for hop in forwarded.split(",") if hop.strip()),
-                    "unknown",
-                )
+                # A trusted reverse proxy appends the address it observed to the
+                # right end of the chain. Everything to the left of that hop is
+                # client-supplied and spoofable, so only the right-most non-empty
+                # hop is a usable bucket key.
+                hops = [hop.strip() for hop in forwarded.split(",") if hop.strip()]
+                if hops:
+                    return hops[-1]
         return request.client.host if request.client else "unknown"
+
+    def _sweep(self, now: float) -> None:
+        """Drop entries outside the window and remove now-empty buckets.
+
+        Without this, a bucket that is never revisited keeps its expired
+        entries forever, so tracked memory grows without bound.
+        """
+        self._last_sweep = now
+        for key in list(self._hits):
+            bucket = self._hits[key]
+            while bucket and bucket[0] < now - self.window:
+                bucket.popleft()
+            if not bucket:
+                del self._hits[key]
 
     async def dispatch(self, request: Request, call_next):
         if self.limit <= 0 or not request.url.path.startswith("/api"):
@@ -143,10 +171,10 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         now = time.monotonic()
         with self._lock:
             bucket = self._hits[client]
-            while bucket and bucket[0] < now - 60:
+            while bucket and bucket[0] < now - self.window:
                 bucket.popleft()
             if len(bucket) >= self.limit:
-                retry_after = max(1, int(60 - (now - bucket[0])))
+                retry_after = max(1, int(self.window - (now - bucket[0])))
                 return JSONResponse(
                     status_code=429,
                     headers={"Retry-After": str(retry_after)},
@@ -159,9 +187,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                     },
                 )
             bucket.append(now)
-            if len(self._hits) > 10_000:
-                for key in [key for key, value in self._hits.items() if not value]:
-                    self._hits.pop(key, None)
+            if len(self._hits) > self.max_tracked_keys or now - self._last_sweep >= self.sweep_interval:
+                self._sweep(now)
         return await call_next(request)
 
 
@@ -203,11 +230,40 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(application: FastAPI):
         try:
             reconciled = service.reconcile_stale_runs()
-            if reconciled:
-                logger.warning("reconciled %s interrupted runs", reconciled)
+            claims = service.reconcile_stale_llm_claims()
+            if reconciled or claims:
+                logger.warning(
+                    "startup reconciliation: %s interrupted runs, %s stale LLM claims",
+                    reconciled,
+                    claims,
+                )
         except Exception:
             logger.exception("startup reconciliation failed")
-        yield
+
+        reconcile_task: asyncio.Task | None = None
+        if settings.reconcile_interval_seconds > 0:
+
+            async def reconcile_loop() -> None:
+                while True:
+                    await asyncio.sleep(settings.reconcile_interval_seconds)
+                    try:
+                        reconciled = await asyncio.to_thread(service.reconcile_stale_runs)
+                        claims = await asyncio.to_thread(service.reconcile_stale_llm_claims)
+                        if reconciled or claims:
+                            logger.warning(
+                                "periodic reconciliation: %s interrupted runs, %s stale LLM claims",
+                                reconciled,
+                                claims,
+                            )
+                    except Exception:
+                        logger.exception("periodic reconciliation failed")
+
+            reconcile_task = asyncio.create_task(reconcile_loop())
+        try:
+            yield
+        finally:
+            if reconcile_task is not None:
+                reconcile_task.cancel()
 
     app = FastAPI(
         title=APP_NAME,

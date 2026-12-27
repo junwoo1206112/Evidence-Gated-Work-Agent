@@ -8,7 +8,7 @@ import re
 import sqlite3
 import uuid
 from dataclasses import asdict, dataclass
-from datetime import date, timedelta
+from datetime import date
 from typing import Any
 
 from app.config import Settings
@@ -23,8 +23,9 @@ from app.domain.models import (
     PlanRecord,
     RunRecord,
 )
-from app.domain.state import assert_transition, status_label
+from app.domain.state import status_label
 from app.errors import AppError, not_found, state_conflict
+from app.services import run_recovery
 from app.services.audit import AuditLog
 from app.services.conflict_manifest import capture as capture_conflict_manifest
 from app.services.corpus import Corpus
@@ -38,6 +39,51 @@ from app.services.llm_proposal import (
 )
 from app.services.planner import DEMO_MODES, build_plan, compute_plan_hash
 from app.services.retrieval import Retriever
+from app.services.run_records import (
+    audit_dict,
+    evidence_dict,
+    execution_dict,
+    proposal_dict,
+    row_to_approval,
+    row_to_evidence,
+    row_to_execution,
+    row_to_plan,
+    row_to_run,
+)
+from app.services.run_store import (
+    append_event as store_append_event,
+)
+from app.services.run_store import (
+    insert_approval as store_insert_approval,
+)
+from app.services.run_store import (
+    insert_evidence as store_insert_evidence,
+)
+from app.services.run_store import (
+    insert_execution as store_insert_execution,
+)
+from app.services.run_store import (
+    insert_plan as store_insert_plan,
+)
+from app.services.run_store import (
+    load_approval as store_load_approval,
+)
+from app.services.run_store import (
+    load_evidence as store_load_evidence,
+)
+from app.services.run_store import (
+    load_executions as store_load_executions,
+)
+from app.services.run_store import (
+    load_plan as store_load_plan,
+)
+from app.services.run_store import (
+    load_run as store_load_run,
+)
+from app.services.run_store import (
+    transition as store_transition,
+)
+from app.services.serialization import iso, safe_json
 from app.textutil import canonical_json, normalize_text, sha256_text
 from app.version import APP_VERSION, DEMO_NOTICE
 
@@ -117,7 +163,6 @@ class WorkflowService:
             as_of=as_of.isoformat(), corpus_hash=self.corpus.sha256,
             config_hash=self.gate.config_hash, scan_floor=self.settings.conflict_scan_floor)
         gate_result = self.gate.evaluate(run_id, hits, as_of)
-        self.gate.fingerprint(gate_result.checks)
 
         gate_pass: GatePass | None = None
         plan_payload: dict[str, Any] | None = None
@@ -275,11 +320,11 @@ class WorkflowService:
             conflict_review_row = connection.execute("SELECT * FROM conflict_reviews WHERE run_id = ?", (run_id,)).fetchone()
             audit_events = self.audit.list_with_connection(connection, run_id)
 
-        run = self._row_to_run(run_row)
-        evidence = [self._row_to_evidence(row) for row in evidence_rows]
-        plan = self._row_to_plan(plan_row) if plan_row else None
-        approval = self._row_to_approval(approval_row) if approval_row else None
-        executions = [self._row_to_execution(row) for row in execution_rows]
+        run = row_to_run(run_row)
+        evidence = [row_to_evidence(row) for row in evidence_rows]
+        plan = row_to_plan(plan_row) if plan_row else None
+        approval = row_to_approval(approval_row) if approval_row else None
+        executions = [row_to_execution(row) for row in execution_rows]
         chain = self.audit.verify_chain_events(audit_events)
         integrity_warning = None
         gate_payload = self._safe_json(run.gate_json, None)
@@ -290,6 +335,10 @@ class WorkflowService:
             plan_payload = self._safe_json(plan.plan_json, None)
             if plan_payload is None:
                 integrity_warning = "계획 JSON이 손상되어 승인·실행을 차단했습니다."
+        conflict_scope_view = self._conflict_scope_view(
+            run, manifest_row, audit_events, chain.valid, conflict_review_row
+        )
+        llm_configured = self._llm_configured()
 
         return {
             "app_version": APP_VERSION,
@@ -318,11 +367,11 @@ class WorkflowService:
                 "public_documents": len(self.corpus.public_documents),
             },
             "gate": gate_payload,
-            "evidence": [{**self._evidence_dict(record),
+            "evidence": [{**evidence_dict(record),
                           "context": build_context(record, self.corpus, run.corpus_sha256, run.as_of)}
                          for record in evidence],
             "question_review": self._question_review_view(run, evidence, question_review_row),
-            "conflict_scope": self._conflict_scope_view(run, manifest_row, audit_events, chain.valid, conflict_review_row),
+            "conflict_scope": conflict_scope_view,
             "plan": (
                 {
                     "plan": plan_payload,
@@ -343,28 +392,33 @@ class WorkflowService:
                 if approval
                 else None
             ),
-            "executions": [self._execution_dict(record) for record in executions],
+            "executions": [execution_dict(record) for record in executions],
             "llm": {
                 "mode": self.settings.llm_mode,
-                "configured": ((self.settings.llm_mode == "openai_compatible" and bool(self.settings.llm_api_key)) or
-                               (self.settings.llm_mode == "local_openai_compatible" and local_endpoint_valid(self.settings.llm_base_url))),
+                "configured": llm_configured,
                 "can_request_proposal": (
                     run.status == "PENDING_APPROVAL"
                     and (proposal_row is None or proposal_row["decision"] == "UNAVAILABLE")
-                    and ((self.settings.llm_mode == "openai_compatible" and bool(self.settings.llm_api_key)) or
-                         (self.settings.llm_mode == "local_openai_compatible" and local_endpoint_valid(self.settings.llm_base_url)))
+                    and llm_configured
                 ),
-                "proposal": self._proposal_dict(proposal_row) if proposal_row else None,
+                "proposal": proposal_dict(proposal_row) if proposal_row else None,
                 "notice": "LLM 제안은 계획·승인·실행 권한이 없으며, 통과한 공개 근거만 사용합니다.",
             },
-            "audit": [self._audit_dict(record) for record in audit_events],
+            "audit": [audit_dict(record) for record in audit_events],
             "audit_chain": {
                 "valid": chain.valid,
                 "events": chain.events,
                 "broken_at_seq": chain.broken_at_seq,
             },
-            "capabilities": self._capabilities(run, plan, plan_payload, approval, executions, self._conflict_scope_view(run, manifest_row, audit_events, chain.valid, conflict_review_row)),
+            "capabilities": self._capabilities(run, plan, plan_payload, approval, executions, conflict_scope_view),
         }
+
+    def _llm_configured(self) -> bool:
+        if self.settings.llm_mode == "openai_compatible":
+            return bool(self.settings.llm_api_key)
+        if self.settings.llm_mode == "local_openai_compatible":
+            return local_endpoint_valid(self.settings.llm_base_url)
+        return False
 
     def _capabilities(
         self,
@@ -454,11 +508,11 @@ class WorkflowService:
                 "unclassified_documents": data.get("unclassified_documents", []),
                 "corpus_document_count": data.get("corpus_document_count")}
 
-    def save_conflict_review(self, run_id, items):
+    def save_conflict_review(self, run_id: str, items: list[dict[str, Any]]) -> dict[str, Any]:
         with self.db.transaction() as connection:
             run = self._load_run(connection, run_id)
-            if run.status in {"EXECUTING", "RETRYING", "EXECUTED", "REJECTED"}:
-                raise state_conflict(run_id, run.status, "실행 중이거나 종료된 요청의 상충 검토는 변경할 수 없습니다.")
+            if run.status != "PENDING_APPROVAL":
+                raise state_conflict(run_id, run.status, "승인 대기 상태에서만 검토를 기록할 수 있습니다.")
             manifest_row = connection.execute("SELECT * FROM retrieval_manifests WHERE run_id=?", (run_id,)).fetchone()
             events = self.audit.list_with_connection(connection, run_id)
             scope = self._conflict_scope_view(run, manifest_row, events, self.audit.verify_chain_events(events).valid)
@@ -471,7 +525,11 @@ class WorkflowService:
                 raise AppError("E_VALIDATION", "검토 사유를 확인하세요.", 422, run_id=run_id)
             raw = canonical_json(items)
             now = self._iso(self.settings.now())
-            connection.execute("INSERT INTO conflict_reviews VALUES (?,?,?,?) ON CONFLICT(run_id) DO UPDATE SET manifest_sha256=excluded.manifest_sha256,review_json=excluded.review_json,updated_at=excluded.updated_at", (run_id, manifest_row["manifest_sha256"], raw, now))
+            connection.execute(
+                "INSERT INTO conflict_reviews (run_id, manifest_sha256, review_json, updated_at) VALUES (?,?,?,?) "
+                "ON CONFLICT(run_id) DO UPDATE SET manifest_sha256=excluded.manifest_sha256,review_json=excluded.review_json,updated_at=excluded.updated_at",
+                (run_id, manifest_row["manifest_sha256"], raw, now),
+            )
             self._append_event(connection, run_id, "CONFLICT_REVIEW_SAVED", {"review_sha256": sha256_text(raw), "review_tag": self._conflict_tag("review", run_id, manifest_row["manifest_sha256"] + sha256_text(raw)), "manifest_sha256": manifest_row["manifest_sha256"], "item_count": len(items)}, now)
         return self.get_run(run_id)
 
@@ -504,9 +562,11 @@ class WorkflowService:
                 "items": data["items"], "confirmed": bool(data.get("confirmed")) and not stale,
                 "notice": notice}
 
-    def save_question_review(self, run_id, items, confirmed):
+    def save_question_review(self, run_id: str, items: list[dict[str, Any]], confirmed: bool) -> dict[str, Any]:
         with self.db.transaction() as connection:
             run = self._load_run(connection, run_id)
+            if run.status != "PENDING_APPROVAL":
+                raise state_conflict(run_id, run.status, "승인 대기 상태에서만 검토를 기록할 수 있습니다.")
             records = self._load_evidence(connection, run_id)
             if run.corpus_sha256 != self.corpus.sha256 or run.config_hash != self.gate.config_hash:
                 raise AppError("E_REVIEW_STALE", "설정 또는 자료가 변경되어 새 요청이 필요합니다.", 409, run_id=run_id)
@@ -793,7 +853,16 @@ class WorkflowService:
                             run_id=run_id,
                             server_state=run.status,
                         )
-                    plan_payload = json.loads(plan.plan_json)
+                    try:
+                        plan_payload = json.loads(plan.plan_json)
+                    except json.JSONDecodeError:
+                        raise AppError(
+                            "E_PLAN_HASH_MISMATCH",
+                            "저장된 계획이 손상되어 해석할 수 없습니다.",
+                            409,
+                            run_id=run_id,
+                            server_state=run.status,
+                        ) from None
                     if not isinstance(plan_payload, dict):
                         raise AppError(
                             "E_PLAN_HASH_MISMATCH",
@@ -1025,7 +1094,16 @@ class WorkflowService:
                 server_state=run.status,
                 details={"anchored_plan_hash": anchored_hash, "stored_plan_hash": plan.plan_hash},
             )
-        plan_payload = json.loads(plan.plan_json)
+        try:
+            plan_payload = json.loads(plan.plan_json)
+        except json.JSONDecodeError:
+            raise AppError(
+                "E_PLAN_HASH_MISMATCH",
+                "저장된 계획이 손상되어 해석할 수 없습니다.",
+                409,
+                run_id=run.run_id,
+                server_state=run.status,
+            ) from None
         if not isinstance(plan_payload, dict):
             raise AppError(
                 "E_PLAN_HASH_MISMATCH",
@@ -1136,60 +1214,28 @@ class WorkflowService:
     # -- recovery -----------------------------------------------------------
 
     def reconcile_stale_runs(self, older_than_seconds: int = 300) -> int:
-        cutoff = self.settings.now() - timedelta(seconds=older_than_seconds)
-        cutoff_iso = self._iso(cutoff)
-        with self.db.read() as connection:
-            rows = connection.execute(
-                "SELECT run_id FROM runs WHERE status IN ('EXECUTING','RETRYING') AND updated_at < ?",
-                (cutoff_iso,),
-            ).fetchall()
-        reconciled = 0
-        for row in rows:
-            run_id = str(row["run_id"])
-            now_iso = self._iso(self.settings.now())
-            try:
-                with self.db.transaction() as connection:
-                    run = self._load_run(connection, run_id)
-                    if run.status not in {"EXECUTING", "RETRYING"}:
-                        continue
-                    self._transition(
-                        connection,
-                        run_id,
-                        run.status,
-                        "FAILED",
-                        now_iso,
-                        reason="interrupted_execution_reconciled",
-                    )
-                    self._append_event(
-                        connection,
-                        run_id,
-                        "RECONCILED_INTERRUPTED",
-                        {
-                            "previous_status": run.status,
-                            "error_reason": "INTERRUPTED_EXECUTION",
-                            "policy": "프로세스가 실행 중 종료되어 실패로 종결했습니다.",
-                        },
-                        now_iso,
-                    )
-                    reconciled += 1
-            except Exception:
-                logger.exception("failed to reconcile run_id=%s", run_id)
-        return reconciled
+        return run_recovery.reconcile_stale_runs(self.settings, self.db, self.audit, older_than_seconds)
 
-    # -- SQL helpers --------------------------------------------------------
+    def reconcile_stale_llm_claims(self, older_than_multiplier: float = 2.0) -> int:
+        """Reclaim inflight LLM claims left behind by a dead process.
+
+        A provider call cannot outlive llm_timeout_seconds, so a claim older
+        than the timeout times the multiplier means the process died between
+        the claim insert and its finally-delete.  Reclaiming is safe: a late
+        writer from the dead attempt fails the claim_token ownership check in
+        _save_llm_proposal and stores nothing.
+        """
+        return run_recovery.reconcile_stale_llm_claims(self.settings, self.db, older_than_multiplier)
+
+    # -- SQL helpers (delegate to run_store / run_records / serialization) --
 
     @staticmethod
     def _iso(value) -> str:
-        return value.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        return iso(value)
 
     @staticmethod
     def _safe_json(value: str | None, default):
-        if value is None:
-            return default
-        try:
-            return json.loads(value)
-        except (TypeError, ValueError):
-            return default
+        return safe_json(value, default)
 
     def _append_event(
         self,
@@ -1199,7 +1245,8 @@ class WorkflowService:
         payload: dict,
         occurred_at: str,
     ) -> AuditEventRecord:
-        return self.audit.append(
+        return store_append_event(
+            self.audit,
             connection,
             run_id=run_id,
             event_type=event_type,
@@ -1217,21 +1264,14 @@ class WorkflowService:
         *,
         reason: str,
     ) -> None:
-        assert_transition(source, target)
-        cursor = connection.execute(
-            "UPDATE runs SET status = ?, updated_at = ? WHERE run_id = ? AND status = ?",
-            (target, occurred_at, run_id, source),
-        )
-        if cursor.rowcount != 1:
-            row = connection.execute("SELECT status FROM runs WHERE run_id = ?", (run_id,)).fetchone()
-            current = str(row["status"]) if row else "MISSING"
-            raise state_conflict(run_id, current, "동시 상태 변경이 감지되었습니다. 다시 시도해주세요.")
-        self._append_event(
+        store_transition(
+            self.audit,
             connection,
             run_id,
-            "STATE_TRANSITION",
-            {"from": source, "to": target, "reason": reason},
+            source,
+            target,
             occurred_at,
+            reason=reason,
         )
 
     def _insert_evidence(
@@ -1241,40 +1281,7 @@ class WorkflowService:
         checks,
         created_at: str,
     ) -> None:
-        for check in checks:
-            connection.execute(
-                """
-                INSERT INTO evidence (
-                    run_id, document_id, title, section, excerpt, source_url, source_tier,
-                    retrieval_score, coverage, bm25, matched_terms_json, citation_valid,
-                    invalid_reason, invalid_detail, policy_key, policy_scope, policy_value,
-                    effective_from, effective_to, snapshot_json, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    run_id,
-                    check.document_id,
-                    check.title,
-                    check.section,
-                    check.excerpt,
-                    check.source_url,
-                    check.source_tier,
-                    check.score,
-                    check.coverage,
-                    check.bm25,
-                    canonical_json(list(check.matched_terms)),
-                    1 if check.citation_valid else 0,
-                    check.invalid_reason,
-                    check.invalid_detail,
-                    check.policy_key,
-                    check.policy_scope,
-                    check.policy_value,
-                    check.effective_from,
-                    check.effective_to,
-                    canonical_json(check.snapshot),
-                    created_at,
-                ),
-            )
+        store_insert_evidence(connection, run_id, checks, created_at)
 
     def _insert_plan(
         self,
@@ -1285,24 +1292,7 @@ class WorkflowService:
         gate_pass: GatePass,
         created_at: str,
     ) -> None:
-        connection.execute(
-            """
-            INSERT INTO plans (
-                run_id, plan_version, plan_json, plan_hash, evidence_fingerprint,
-                config_hash, corpus_sha256, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                run_id,
-                str(payload["plan_version"]),
-                canonical_json(payload),
-                plan_hash,
-                gate_pass.evidence_fingerprint,
-                gate_pass.config_hash,
-                gate_pass.corpus_sha256,
-                created_at,
-            ),
-        )
+        store_insert_plan(connection, run_id, payload, plan_hash, gate_pass, created_at)
 
     def _insert_approval(
         self,
@@ -1314,12 +1304,14 @@ class WorkflowService:
         reason: str,
         decided_at: str,
     ) -> None:
-        connection.execute(
-            """
-            INSERT INTO approvals (run_id, approved_by, decision, plan_hash, reason, decided_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """,
-            (run_id, self.settings.demo_reviewer, decision, plan_hash, reason, decided_at),
+        store_insert_approval(
+            connection,
+            run_id=run_id,
+            approved_by=self.settings.demo_reviewer,
+            decision=decision,
+            plan_hash=plan_hash,
+            reason=reason,
+            decided_at=decided_at,
         )
 
     def _insert_execution(
@@ -1330,191 +1322,22 @@ class WorkflowService:
         outcome: ExecutionOutcome,
         executed_at: str,
     ) -> None:
-        connection.execute(
-            """
-            INSERT INTO executions (
-                run_id, idempotency_key, attempt, status, result_json, error_reason, executed_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                run_id,
-                key,
-                outcome.attempt,
-                outcome.status,
-                canonical_json(outcome.result) if outcome.result is not None else None,
-                outcome.error_reason,
-                executed_at,
-            ),
-        )
+        store_insert_execution(connection, run_id, key, outcome, executed_at)
 
     def _load_run(self, connection: sqlite3.Connection, run_id: str) -> RunRecord:
-        row = connection.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()
-        if row is None:
-            raise not_found(run_id)
-        return self._row_to_run(row)
+        return store_load_run(connection, run_id)
 
     def _load_plan(self, connection: sqlite3.Connection, run_id: str) -> PlanRecord | None:
-        row = connection.execute("SELECT * FROM plans WHERE run_id = ?", (run_id,)).fetchone()
-        return self._row_to_plan(row) if row else None
+        return store_load_plan(connection, run_id)
 
     def _load_approval(self, connection: sqlite3.Connection, run_id: str) -> ApprovalRecord | None:
-        row = connection.execute("SELECT * FROM approvals WHERE run_id = ?", (run_id,)).fetchone()
-        return self._row_to_approval(row) if row else None
+        return store_load_approval(connection, run_id)
 
     def _load_evidence(self, connection: sqlite3.Connection, run_id: str) -> list[EvidenceRecord]:
-        rows = connection.execute(
-            "SELECT * FROM evidence WHERE run_id = ? ORDER BY retrieval_score DESC, document_id ASC",
-            (run_id,),
-        ).fetchall()
-        return [self._row_to_evidence(row) for row in rows]
+        return store_load_evidence(connection, run_id)
 
     def _load_executions(self, connection: sqlite3.Connection, run_id: str) -> list[ExecutionRecord]:
-        rows = connection.execute(
-            "SELECT * FROM executions WHERE run_id = ? ORDER BY attempt ASC",
-            (run_id,),
-        ).fetchall()
-        return [self._row_to_execution(row) for row in rows]
-
-    @staticmethod
-    def _proposal_dict(row: sqlite3.Row) -> dict[str, Any]:
-        return {
-            "provider": str(row["provider"]),
-            "model": str(row["model"]),
-            "decision": str(row["decision"]),
-            "hold_reason": row["hold_reason"],
-            "proposal": WorkflowService._safe_json(row["result_json"], None),
-            "created_at": str(row["created_at"]),
-        }
-
-    @staticmethod
-    def _row_to_run(row: sqlite3.Row) -> RunRecord:
-        return RunRecord(
-            run_id=str(row["run_id"]),
-            user_request=str(row["user_request"]),
-            status=str(row["status"]),
-            created_at=str(row["created_at"]),
-            updated_at=str(row["updated_at"]),
-            as_of=str(row["as_of"]),
-            demo_mode=str(row["demo_mode"]),
-            corpus_sha256=str(row["corpus_sha256"]),
-            config_hash=str(row["config_hash"]),
-            gate_category=row["gate_category"],
-            gate_reason=row["gate_reason"],
-            gate_json=row["gate_json"],
-            evidence_fingerprint=row["evidence_fingerprint"],
-        )
-
-    @staticmethod
-    def _row_to_evidence(row: sqlite3.Row) -> EvidenceRecord:
-        return EvidenceRecord(
-            evidence_id=int(row["evidence_id"]),
-            run_id=str(row["run_id"]),
-            document_id=str(row["document_id"]),
-            title=str(row["title"]),
-            section=str(row["section"]),
-            excerpt=str(row["excerpt"]),
-            source_url=str(row["source_url"]),
-            source_tier=str(row["source_tier"]),
-            retrieval_score=float(row["retrieval_score"]),
-            coverage=float(row["coverage"]),
-            bm25=float(row["bm25"]),
-            matched_terms=tuple(WorkflowService._safe_json(row["matched_terms_json"], []) or []),
-            citation_valid=bool(row["citation_valid"]),
-            invalid_reason=row["invalid_reason"],
-            invalid_detail=row["invalid_detail"],
-            policy_key=row["policy_key"],
-            policy_scope=row["policy_scope"],
-            policy_value=row["policy_value"],
-            effective_from=row["effective_from"],
-            effective_to=row["effective_to"],
-            snapshot_json=str(row["snapshot_json"]),
-            created_at=str(row["created_at"]),
-        )
-
-    @staticmethod
-    def _row_to_plan(row: sqlite3.Row) -> PlanRecord:
-        return PlanRecord(
-            run_id=str(row["run_id"]),
-            plan_version=str(row["plan_version"]),
-            plan_json=str(row["plan_json"]),
-            plan_hash=str(row["plan_hash"]),
-            evidence_fingerprint=str(row["evidence_fingerprint"]),
-            config_hash=str(row["config_hash"]),
-            corpus_sha256=str(row["corpus_sha256"]),
-            created_at=str(row["created_at"]),
-        )
-
-    @staticmethod
-    def _row_to_approval(row: sqlite3.Row) -> ApprovalRecord:
-        return ApprovalRecord(
-            approval_id=int(row["approval_id"]),
-            run_id=str(row["run_id"]),
-            approved_by=str(row["approved_by"]),
-            decision=str(row["decision"]),
-            plan_hash=str(row["plan_hash"]),
-            reason=str(row["reason"]),
-            decided_at=str(row["decided_at"]),
-        )
-
-    @staticmethod
-    def _row_to_execution(row: sqlite3.Row) -> ExecutionRecord:
-        return ExecutionRecord(
-            execution_id=int(row["execution_id"]),
-            run_id=str(row["run_id"]),
-            idempotency_key=str(row["idempotency_key"]),
-            attempt=int(row["attempt"]),
-            status=str(row["status"]),
-            result_json=row["result_json"],
-            error_reason=row["error_reason"],
-            executed_at=str(row["executed_at"]),
-        )
-
-    @staticmethod
-    def _evidence_dict(record: EvidenceRecord) -> dict[str, Any]:
-        return {
-            "evidence_id": record.evidence_id,
-            "document_id": record.document_id,
-            "title": record.title,
-            "section": record.section,
-            "excerpt": record.excerpt,
-            "source_url": record.source_url,
-            "source_tier": record.source_tier,
-            "retrieval_score": record.retrieval_score,
-            "coverage": record.coverage,
-            "bm25": record.bm25,
-            "matched_terms": list(record.matched_terms),
-            "citation_valid": record.citation_valid,
-            "invalid_reason": record.invalid_reason,
-            "invalid_detail": record.invalid_detail,
-            "policy_key": record.policy_key,
-            "policy_scope": record.policy_scope,
-            "policy_value": record.policy_value,
-            "effective_from": record.effective_from,
-            "effective_to": record.effective_to,
-        }
-
-    @staticmethod
-    def _execution_dict(record: ExecutionRecord) -> dict[str, Any]:
-        return {
-            "execution_id": record.execution_id,
-            "idempotency_key": record.idempotency_key,
-            "attempt": record.attempt,
-            "status": record.status,
-            "result": WorkflowService._safe_json(record.result_json, None),
-            "error_reason": record.error_reason,
-            "executed_at": record.executed_at,
-        }
-
-    @staticmethod
-    def _audit_dict(record: AuditEventRecord) -> dict[str, Any]:
-        return {
-            "seq": record.seq,
-            "event_type": record.event_type,
-            "payload": AuditLog.payload(record),
-            "occurred_at": record.occurred_at,
-            "prev_hash": record.prev_hash,
-            "event_hash": record.event_hash,
-        }
+        return store_load_executions(connection, run_id)
 
     def _audit_denied(self, run_id: str, action: str, exc: AppError) -> None:
         if exc.code == "E_NOT_FOUND":

@@ -13,7 +13,9 @@ import re
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[2]
+from app.paths import repo_root
+
+ROOT = repo_root()
 RESULTS_PATH = ROOT / "evals" / "results.json"
 ABLATION_PATH = ROOT / "docs" / "retrieval-ablation.md"
 VERIFICATION_PATH = ROOT / "docs" / "verification.md"

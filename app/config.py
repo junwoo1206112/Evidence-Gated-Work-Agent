@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from app.paths import repo_root
 from app.textutil import canonical_json, sha256_text
 
 # Bump this whenever authorization-relevant gate or retrieval semantics change.
@@ -46,6 +47,7 @@ class Settings:
     llm_model: str = "gpt-4.1-mini"
     llm_base_url: str = "https://api.openai.com/v1"
     llm_timeout_seconds: float = 12.0
+    reconcile_interval_seconds: float = 60.0
     allowed_hosts: tuple[str, ...] = ("law.go.kr", "www.law.go.kr", "example.com")
     clock: Callable[[], datetime] = field(default=utc_now, repr=False, compare=False)
 
@@ -80,7 +82,7 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> Settings:
-        root = Path(__file__).resolve().parents[1]
+        root = repo_root()
         db_path = Path(os.environ.get("EGWA_DB_PATH", str(root / "data" / "evidence_gated.db")))
         corpus_path = Path(
             os.environ.get("EGWA_CORPUS_PATH", str(root / "data" / "public_corpus" / "documents.json"))
@@ -98,4 +100,5 @@ class Settings:
             llm_model=os.environ.get("EGWA_LLM_MODEL", "gpt-4.1-mini").strip(),
             llm_base_url=os.environ.get("EGWA_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
             llm_timeout_seconds=float(os.environ.get("EGWA_LLM_TIMEOUT_SECONDS", "12")),
+            reconcile_interval_seconds=float(os.environ.get("EGWA_RECONCILE_INTERVAL_SECONDS", "60")),
         )

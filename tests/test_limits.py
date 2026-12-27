@@ -27,16 +27,38 @@ def test_rate_limit_returns_429_with_retry_after(tmp_path) -> None:
         assert int(second.headers["retry-after"]) >= 1
 
 
-def test_proxy_header_rate_limit_uses_forwarded_client(tmp_path) -> None:
+def test_proxy_header_rate_limit_uses_rightmost_forwarded_hop(tmp_path) -> None:
     with make_client(tmp_path, rate_limit_per_minute=1, trust_proxy_headers=True) as client:
-        # The right-most address is the trusted proxy. Clients sharing that
-        # proxy must still receive separate rate-limit buckets.
+        # The trusted proxy appends the address it observed (203.0.113.5) to the
+        # right end of the chain. Values to the left are client-supplied and
+        # must never become the bucket key.
         headers_a = {"X-Forwarded-For": "198.51.100.10, 203.0.113.5"}
-        headers_b = {"X-Forwarded-For": "198.51.100.20, 203.0.113.5"}
+        headers_b = {"X-Forwarded-For": "1.2.3.4, 203.0.113.5"}
         assert client.get("/api/runs/run_missing", headers=headers_a).status_code == 404
         assert client.get("/api/runs/run_missing", headers=headers_a).status_code == 429
-        # A different forwarded client must get its own bucket.
-        assert client.get("/api/runs/run_missing", headers=headers_b).status_code == 404
+        # A spoofed left-most hop must NOT bypass the exhausted bucket.
+        assert client.get("/api/runs/run_missing", headers=headers_b).status_code == 429
+        # A genuinely different proxy-observed client still gets its own bucket.
+        headers_c = {"X-Forwarded-For": "198.51.100.20"}
+        assert client.get("/api/runs/run_missing", headers=headers_c).status_code == 404
+        assert client.get("/api/runs/run_missing", headers=headers_c).status_code == 429
+
+
+def test_rate_limit_sweep_evicts_stale_buckets() -> None:
+    from app.main import RateLimitMiddleware
+
+    middleware = RateLimitMiddleware(None, limit_per_minute=1, trust_proxy_headers=True)
+    now = 1_000.0
+    with middleware._lock:
+        for index in range(5):
+            middleware._hits[f"stale-{index}"].append(now - 120)
+        middleware._hits["fresh"].append(now)
+
+    middleware._sweep(now)
+
+    with middleware._lock:
+        assert set(middleware._hits) == {"fresh"}
+        assert len(middleware._hits["fresh"]) == 1
 
 
 def test_body_size_limit_rejects_large_content_length(tmp_path) -> None:

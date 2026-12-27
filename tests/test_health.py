@@ -1,6 +1,11 @@
 ﻿from __future__ import annotations
 
+import re
+from pathlib import Path
+
 from app.version import APP_VERSION
+
+VERIFICATION_PATH = Path(__file__).resolve().parents[1] / "docs" / "verification.md"
 
 
 def test_health_reports_corpus_and_db(client) -> None:
@@ -62,5 +67,10 @@ def test_static_files_are_served_with_security_headers(client) -> None:
 def test_verification_doc_is_served(client) -> None:
     response = client.get("/docs/verification")
     assert response.status_code == 200
-    assert "156 passed" in response.text
+    # The page must serve the current verification record, whatever count it
+    # states, instead of pinning a stale historical number.
+    source = VERIFICATION_PATH.read_text(encoding="utf-8")
+    count = re.search(r"^(\d+) passed", source, re.MULTILINE)
+    assert count, "docs/verification.md must state a pytest passed count"
+    assert f"{count.group(1)} passed" in response.text
     assert "Docker E2E" in response.text
