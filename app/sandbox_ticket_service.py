@@ -21,15 +21,21 @@ class TicketRequest(BaseModel):
     idempotency_key: str = Field(min_length=8, max_length=64)
 
 
-def create_app() -> FastAPI:
+def create_app(allowed_hosts: frozenset[str] = frozenset()) -> FastAPI:
+    """Ephemeral synthetic ticket sink. Run only on 127.0.0.1, never publicly.
+
+    ``allowed_hosts`` exists so tests using ASGI test clients can inject
+    their synthetic host; shipped code never adds test hosts on its own.
+    """
     app = FastAPI(title="Local synthetic ticket sink", docs_url=None, redoc_url=None)
     by_key: dict[str, dict] = {}
     by_id: dict[str, dict] = {}
     lock = threading.Lock()
+    loopback = {"127.0.0.1", "::1"} | set(allowed_hosts)
 
     @app.middleware("http")
     async def local_only(request: Request, call_next):
-        if request.client is None or request.client.host not in {"127.0.0.1", "::1", "testclient"}:
+        if request.client is None or request.client.host not in loopback:
             raise HTTPException(403, "loopback only")
         return await call_next(request)
 

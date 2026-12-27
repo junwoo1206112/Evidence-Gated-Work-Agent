@@ -16,8 +16,8 @@ def test_readme_contains_honest_framing_and_evidence() -> None:
     readme = text("README.md")
     assert "LLM 없이 결정론적으로 동작하는" in readme
     assert "실제 조달" in readme
-    assert "2026-12-15" in readme
-    assert "**279 passed" in readme
+    assert "2026-12-28" in readme
+    assert "**323 passed" in readme
     assert "작성자 제작" in readme
     assert "14/14" in readme
     assert "SQLite" in readme
@@ -89,6 +89,26 @@ def test_eval_results_are_current() -> None:
     assert results["corpus_sha256"] == digest
     assert results["summary"]["all_passed"] is True
     assert results["summary"]["total"] == 14
+
+
+def test_pytest_counts_agree_across_docs() -> None:
+    readme = text("README.md")
+    verification = text("docs/verification.md")
+    readme_match = re.search(r"\*\*(\d+) passed", readme)
+    verification_match = re.search(r"^(\d+) passed \(약 \d+초\)$", verification, re.MULTILINE)
+    assert readme_match, "README must state the pytest passed count in bold"
+    assert verification_match, "docs/verification.md must state the pytest passed count"
+    assert readme_match.group(1) == verification_match.group(1), (
+        "README and docs/verification.md advertise different pytest counts"
+    )
+
+
+def test_app_version_matches_pyproject() -> None:
+    from app.version import APP_VERSION
+
+    match = re.search(r'^version = "([^"]+)"$', text("pyproject.toml"), re.MULTILINE)
+    assert match, "pyproject.toml must declare a project version"
+    assert match.group(1) == APP_VERSION, "pyproject version and APP_VERSION drifted apart"
 
 
 def test_no_secret_material_in_public_files() -> None:

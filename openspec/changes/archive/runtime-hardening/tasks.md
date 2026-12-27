@@ -1,0 +1,10 @@
+- [x] X-Forwarded-For rightmost-untrusted-hop 파싱과 만료 버킷 주기 회수 구현
+- [x] rate limit XFF 계약 테스트 재작성(좌측 가짜 홉 우회 불가) 및 회수 스윕 테스트 추가
+- [x] 승인·실행 경로의 손상 plan_json을 409 E_PLAN_HASH_MISMATCH로 종결하고 테스트 추가
+- [x] 런타임 reconcile 루프(lifespan 주기 태스크)와 만료 LLM inflight claim 회수 구현 및 테스트
+- [x] get_run의 _conflict_scope_view 이중 계산 제거와 LLM configured 중복 정리, 죽은 fingerprint 호출 제거
+- [x] db.read()를 ROLLBACK으로 종결
+- [x] evals/run_evals.py ruff 오류 6건 정리
+- [x] CI에 ruff lint 단계 추가
+- [x] docs/verification.md·README pytest 수치 갱신과 문서 일관성 테스트, version 일치 테스트 추가
+- [x] 전체 pytest(294 passed)·고정 평가(14/14)·ruff 통과 확인

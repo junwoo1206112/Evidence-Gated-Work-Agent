@@ -124,13 +124,13 @@ def test_openai_compatible_provider_sends_only_selected_evidence(client, service
         def __exit__(self, *args):
             return False
 
-    def fake_urlopen(request, timeout):
+    def fake_open(opener, request, timeout=None):
         captured["body"] = json.loads(request.data.decode())
         captured["headers"] = dict(request.header_items())
         captured["timeout"] = timeout
         return Response()
 
-    monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
+    monkeypatch.setattr("urllib.request.OpenerDirector.open", fake_open)
     placeholder_secret = "test-key-never-sent"
     provider = OpenAICompatibleProposalProvider(
         Settings(
@@ -166,10 +166,10 @@ def test_modified_quote_cannot_pass_by_token_overlap(client, service) -> None:
 def test_provider_network_failure_returns_unavailable(client, service, monkeypatch) -> None:
     import urllib.error
 
-    def fail(*args, **kwargs):
+    def fail(opener, request, timeout=None):
         raise urllib.error.URLError("offline")
 
-    monkeypatch.setattr("urllib.request.urlopen", fail)
+    monkeypatch.setattr("urllib.request.OpenerDirector.open", fail)
     placeholder_secret = "test-key-never-sent"
     provider = OpenAICompatibleProposalProvider(Settings(
         db_path=service.db.path, corpus_path=CORPUS_PATH,
@@ -203,7 +203,7 @@ def test_oversized_provider_response_is_held(service, monkeypatch) -> None:
         def __exit__(self, *args):
             return False
 
-    monkeypatch.setattr("urllib.request.urlopen", lambda *args, **kwargs: Response())
+    monkeypatch.setattr("urllib.request.OpenerDirector.open", lambda opener, request, timeout=None: Response())
     placeholder_secret = "test-key-never-sent"
     provider = OpenAICompatibleProposalProvider(Settings(db_path=service.db.path, corpus_path=CORPUS_PATH,
         llm_mode="openai_compatible", llm_api_key=placeholder_secret))

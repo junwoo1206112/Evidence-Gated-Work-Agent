@@ -31,7 +31,7 @@ def create_app():
     bridge = SandboxTicketBridge(app.state.service, origin)
 
     def local(request: Request):
-        if request.client is None or request.client.host not in {"127.0.0.1", "::1", "testclient"}:
+        if request.client is None or request.client.host not in {"127.0.0.1", "::1"}:
             raise HTTPException(403, "local demo only")
 
     @app.post("/local-sandbox/{run_id}/prepare")
