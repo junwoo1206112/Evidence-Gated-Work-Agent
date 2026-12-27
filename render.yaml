@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install .
-    startCommand: uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT
+    startCommand: EGWA_REPO_ROOT="$PWD" uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
