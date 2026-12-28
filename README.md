@@ -10,6 +10,8 @@
 
 🎬 **[시연 영상 보기](https://github.com/junwoo1206112/Evidence-Gated-Work-Agent/releases/tag/portfolio-demo-v1)** — 근거 게이트, 승인 흐름, 감사 이력을 짧게 확인할 수 있습니다.
 
+**영어 검색 후속 실험:** [어형 처리 개발 진단](docs/english-morphology-development-result-2026-12-28.md)은 top-10 3/26→6/26을 보였지만 기존 적중 2건 퇴행으로 사전 관문에서 **기각**했습니다. 기본 검색·승인 동작은 그대로입니다.
+
 [![verify](https://github.com/junwoo1206112/Evidence-Gated-Work-Agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/junwoo1206112/Evidence-Gated-Work-Agent/actions/workflows/ci.yml)
 
 ## 20초 요약
