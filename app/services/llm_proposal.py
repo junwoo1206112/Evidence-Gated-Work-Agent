@@ -49,6 +49,18 @@ class DisabledProposalProvider:
         return ProposalResult(self.provider_name, self.model, "UNAVAILABLE", "llm_disabled", None, None, None)
 
 
+class _DenyRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # Following a redirect would forward the Authorization header to an
+        # arbitrary origin, so redirects fail closed instead.
+        raise urllib.error.HTTPError(req.full_url, code, "redirect blocked", headers, fp)
+
+
+def _hardened_opener() -> urllib.request.OpenerDirector:
+    """No environment proxies, no redirects; the configured endpoint only."""
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _DenyRedirect())
+
+
 class OpenAICompatibleProposalProvider:
     """Small stdlib client; the API key is never persisted or returned."""
 
@@ -59,6 +71,7 @@ class OpenAICompatibleProposalProvider:
         self._api_key = settings.llm_api_key
         self._base_url = settings.llm_base_url
         self._timeout = max(1.0, min(float(settings.llm_timeout_seconds), 30.0))
+        self._opener = _hardened_opener()
 
     def _available(self) -> bool:
         return bool(self._api_key)
@@ -67,7 +80,7 @@ class OpenAICompatibleProposalProvider:
         return {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
 
     def _open(self, request_obj):
-        return urllib.request.urlopen(request_obj, timeout=self._timeout)  # nosec B310 - configured provider
+        return self._opener.open(request_obj, timeout=self._timeout)  # nosec B310 - configured provider
 
     def propose(self, request: str, evidence: list[EvidenceRecord]) -> ProposalResult:
         if not self._available():
@@ -146,11 +159,6 @@ class OpenAICompatibleProposalProvider:
         }
 
 
-class _DenyRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise urllib.error.HTTPError(req.full_url, code, "redirect blocked", headers, fp)
-
-
 def local_endpoint_valid(base_url: str) -> bool:
     """Only literal loopback addresses and the fixed API prefix are allowed."""
     try:
@@ -174,7 +182,6 @@ class LocalOpenAICompatibleProposalProvider(OpenAICompatibleProposalProvider):
         self._api_key = None
         self._timeout = max(1.0, min(float(settings.llm_timeout_seconds), 180.0))
         self._valid_endpoint = local_endpoint_valid(self._base_url)
-        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _DenyRedirect())
 
     def propose(self, request: str, evidence: list[EvidenceRecord]) -> ProposalResult:
         if not self._valid_endpoint:

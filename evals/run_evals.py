@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-import json
 import hashlib
+import json
+import logging
 import platform
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -17,11 +18,13 @@ from app.main import create_app
 from app.textutil import canonical_json
 from app.version import APP_VERSION
 
+logger = logging.getLogger(__name__)
+
 ROOT = Path(__file__).resolve().parents[1]
 CASES_PATH = ROOT / "evals" / "cases.json"
 RESULTS_JSON = ROOT / "evals" / "results.json"
 RESULTS_MD = ROOT / "evals" / "results.md"
-FIXED_CLOCK = datetime(2026, 11, 17, 12, 0, 0, tzinfo=timezone.utc)
+FIXED_CLOCK = datetime(2026, 11, 17, 12, 0, 0, tzinfo=UTC)
 # Disposable fixture key; never use in a deployed instance.
 FIXTURE_ANCHOR_KEY = "evaluation-only-not-a-secret-" + "x" * 32
 
@@ -33,7 +36,7 @@ def _fixed_clock() -> datetime:
 def _error_code(response) -> str | None:
     try:
         return response.json()["error"]["code"]
-    except Exception:
+    except (ValueError, KeyError, TypeError):
         return None
 
 
@@ -250,7 +253,7 @@ def run_case(case: dict) -> dict:
             try:
                 app.state.db.health()
             except Exception:
-                pass
+                logger.debug("post-case health probe failed", exc_info=True)
 
     passed = failure is None and all(item["ok"] for item in checks)
     duration_ms = round((time.perf_counter() - started) * 1000, 1)
@@ -299,7 +302,7 @@ def run_all(write: bool = False) -> dict:
     report = {
         "schema_version": "1.0",
         "app_version": APP_VERSION,
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "duration_ms": duration_ms,
         "corpus_sha256": corpus_sha256,
         "gate_config_hash": config_hash,

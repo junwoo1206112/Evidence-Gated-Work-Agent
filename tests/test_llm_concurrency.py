@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from threading import Event
 
 from fastapi.testclient import TestClient
@@ -171,11 +172,25 @@ def test_provider_exception_releases_claim(app, client, service):
     assert provider.calls == 2
 
 
-def test_persisted_inflight_claim_blocks_duplicate_after_restart(app, client, service):
+def test_fresh_inflight_claim_survives_restart_and_blocks_duplicate(app, client, service):
     run_id = run_id_of(create_run(client))
+    fresh_iso = service._iso(service.settings.now())
     with service.db.transaction() as connection:
         connection.execute("INSERT INTO llm_proposal_inflight (run_id, claim_token, started_at) VALUES (?, ?, ?)",
-                           (run_id, "previous-process", "2026-12-05T00:00:00Z"))
+                           (run_id, "previous-process", fresh_iso))
     response = send(app, run_id)
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "E_LLM_IN_FLIGHT"
+
+
+def test_stale_inflight_claim_is_reclaimed_on_restart(app, client, service):
+    run_id = run_id_of(create_run(client))
+    stale_iso = service._iso(service.settings.now() - timedelta(seconds=60))
+    with service.db.transaction() as connection:
+        connection.execute("INSERT INTO llm_proposal_inflight (run_id, claim_token, started_at) VALUES (?, ?, ?)",
+                           (run_id, "previous-process", stale_iso))
+    # Opening a new app instance runs startup reconciliation, which reclaims an
+    # orphaned claim instead of leaving the run blocked forever.
+    response = send(app, run_id)
+    assert response.status_code == 200
+    assert response.json()["llm"]["proposal"] is not None

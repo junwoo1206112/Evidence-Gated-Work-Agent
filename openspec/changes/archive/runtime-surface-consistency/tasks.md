@@ -1,0 +1,11 @@
+- [x] app/paths.py repo_root() 구현 (EGWA_REPO_ROOT 오버라이드 + 소스 폴백) 및 단위 테스트
+- [x] config.from_env·pages.py·evaluation_report.py의 저장소 경로를 repo_root()로 교체
+- [x] Dockerfile 단일 설치 재구성 (/tmp/src 설치 후 삭제, EGWA_REPO_ROOT=/app)
+- [x] .dockerignore에서 evals/results.json·results.md 제외 제거
+- [x] render.yaml startCommand에 EGWA_REPO_ROOT 명시
+- [x] 두 검토 저장 API를 PENDING_APPROVAL 전용으로 게이트하고 차단 상태군 테스트 추가
+- [x] README에 EGWA_REPO_ROOT·docker compose 안내 갱신
+- [x] Docker 데몬 기동 후 이미지 빌드·기동·/health·/docs/verification·/evaluation 재검증 (Up healthy, app 패키지 site-packages 단일 설치 확인, evaluation report_available=true)
+- [x] 병합 완료 확인된 스테일 브랜치 5종 로컬·원격 삭제 (GitHub API merged=True 확인)
+- [x] webm Release 이동은 gh CLI 부재로 보류 — 실행 안내를 문서에 남김 (design.md §4 안내 완료)
+- [x] 전체 pytest(312 passed)·고정 평가(14/14)·ruff 통과 확인

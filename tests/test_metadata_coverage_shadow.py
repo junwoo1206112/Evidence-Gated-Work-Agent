@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from app.services.metadata_coverage_shadow import inspect
+from evals.shadow.metadata_coverage_shadow import inspect
 from tests.test_conflict_guard_shadow import setup_case
 
 

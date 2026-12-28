@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
-from app.services.relevance_shadow import diagnose
+from evals.shadow.relevance_shadow import diagnose
 
 cases_path = ROOT / "evals/relevance_shadow_cases_2026-12-06.json"
 output_path = ROOT / "evals/relevance_shadow_results_2026-12-06.json"

@@ -30,7 +30,7 @@ def test_malformed_provider_http_response_fails_closed(tmp_path, monkeypatch, bo
         def __exit__(self, *args): return False
         def read(self, size): return body
 
-    monkeypatch.setattr("urllib.request.urlopen", lambda *args, **kwargs: Response())
+    monkeypatch.setattr("urllib.request.OpenerDirector.open", lambda opener, request, timeout=None: Response())
     placeholder = "fake-test-token"
     provider = OpenAICompatibleProposalProvider(Settings(db_path=tmp_path / "test.db", corpus_path=CORPUS_PATH,
         llm_api_key=placeholder, llm_mode="openai_compatible"))
@@ -39,9 +39,9 @@ def test_malformed_provider_http_response_fails_closed(tmp_path, monkeypatch, bo
 
 
 def test_timeout_fails_closed(tmp_path, monkeypatch):
-    def timeout(*args, **kwargs):
+    def timeout(opener, request, timeout=None):
         raise TimeoutError("test timeout")
-    monkeypatch.setattr("urllib.request.urlopen", timeout)
+    monkeypatch.setattr("urllib.request.OpenerDirector.open", timeout)
     placeholder = "fake-test-token"
     provider = OpenAICompatibleProposalProvider(Settings(db_path=tmp_path / "test.db", corpus_path=CORPUS_PATH,
         llm_api_key=placeholder, llm_mode="openai_compatible"))
@@ -55,7 +55,7 @@ def test_incomplete_http_response_is_unavailable(tmp_path, monkeypatch):
         def __enter__(self): return self
         def __exit__(self, *args): return False
         def read(self, size): raise http.client.IncompleteRead(b"partial", 100)
-    monkeypatch.setattr("urllib.request.urlopen", lambda *args, **kwargs: Response())
+    monkeypatch.setattr("urllib.request.OpenerDirector.open", lambda opener, request, timeout=None: Response())
     placeholder = "fake-test-token"
     provider = OpenAICompatibleProposalProvider(Settings(db_path=tmp_path / "test.db", corpus_path=CORPUS_PATH,
         llm_api_key=placeholder, llm_mode="openai_compatible"))

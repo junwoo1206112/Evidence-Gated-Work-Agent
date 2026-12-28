@@ -1,0 +1,7 @@
+- [x] 미적중 23건을 후보 구현 전에 3유형으로 분류하고 원시 결과를 보존한다. (`evals/retrieval_failure_taxonomy_v1.json`, `scripts/analyze_financebench_misses.py` — T1 어휘 처리 9·T2 페이지 희석 0·T3 어휘 불일치 14)
+- [x] 분류 규칙·불용어 SHA·예측(T1만 회복 가능)을 사전등록으로 고정한다. ([사전등록](../../../docs/retrieval-failure-preregistration-2026-12-28.md))
+- [x] 검색기에 옵트인 `english_lexical` 모드를 추가하고 기본 경로 무변형을 전체 테스트로 확인한다. (`app/services/retrieval.py` — **323 passed**)
+- [x] 동일 핀으로 개선 후 평가를 실행·보존한다. (`evals/financebench_original_pdf_results_v2.json` — top-10 3/26→5/26, T1 4건 회복·T3 0건·기존 적중 2건 퇴행)
+- [x] 사전등록 기각 규칙을 적용해 승급하지 않고 판정을 기록한다. ([한 장 요약](../../../docs/retrieval-failure-analysis-2026-12-28.md) §5)
+- [x] README 검증 행에서 승인 회귀(14/14)와 분리해 한 장 요약을 연결한다.
+- [ ] (후속, 별도 변경) 어형 접기(복수·활용) 포함 재시도 — 퇴행 2건의 원인이 된 변형 매칭 손실을 해소한 뒤 같은 관문으로 재평가한다.

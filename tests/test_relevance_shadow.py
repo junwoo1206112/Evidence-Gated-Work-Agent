@@ -1,7 +1,7 @@
 """Synthetic documents independent of the existing 14-document corpus."""
 from dataclasses import dataclass
 
-from app.services.relevance_shadow import diagnose
+from evals.shadow.relevance_shadow import diagnose
 
 
 @dataclass(frozen=True)

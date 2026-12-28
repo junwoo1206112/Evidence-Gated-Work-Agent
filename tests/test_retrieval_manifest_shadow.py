@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from app.services.retrieval_manifest_shadow import capture, revalidate, store
+from evals.shadow.retrieval_manifest_shadow import capture, revalidate, store
 from tests.test_conflict_guard_shadow import setup_case
 
 

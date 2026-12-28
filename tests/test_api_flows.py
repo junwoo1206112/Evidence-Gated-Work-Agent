@@ -239,6 +239,31 @@ def test_corrupt_plan_json_does_not_500_and_blocks_actions(client, service) -> N
     assert data["capabilities"]["can_approve"] is False
 
 
+def test_corrupt_plan_json_blocks_approval_with_409_not_500(client, service) -> None:
+    run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
+    with service.db.transaction() as connection:
+        connection.execute("UPDATE plans SET plan_json = 'not-json' WHERE run_id = ?", (run_id,))
+    response = approve(client, run_id)
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "E_PLAN_HASH_MISMATCH"
+    rows = service.db.count_rows(run_id)
+    assert rows["approvals"] == 0
+
+
+def test_corrupt_plan_json_blocks_execution_with_409_not_500(client, service) -> None:
+    run_id = run_id_of(create_run(client))
+    review_all_clear(client, run_id)
+    approve(client, run_id)
+    with service.db.transaction() as connection:
+        connection.execute("UPDATE plans SET plan_json = 'not-json' WHERE run_id = ?", (run_id,))
+    response = execute(client, run_id, key="corrupt-plan-key-0001")
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "E_PLAN_HASH_MISMATCH"
+    rows = service.db.count_rows(run_id)
+    assert rows["executions"] == 0
+
+
 def test_max_attempts_one_stops_after_first_failure(tmp_path) -> None:
     from fastapi.testclient import TestClient
 

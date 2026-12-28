@@ -230,7 +230,7 @@ class Database:
             yield connection
         finally:
             try:
-                connection.execute("COMMIT")
+                connection.execute("ROLLBACK")
             except sqlite3.Error:
                 pass
             connection.close()

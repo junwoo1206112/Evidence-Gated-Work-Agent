@@ -7,6 +7,4 @@ data/*.db-*
 references
 openspec
 tests
-evals/results.json
-evals/results.md
 artifacts

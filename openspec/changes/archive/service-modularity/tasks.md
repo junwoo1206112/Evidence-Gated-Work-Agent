@@ -1,0 +1,6 @@
+- [x] serialization·run_records·run_store·run_recovery 모듈 추출 (facade 공개 API·private shim 불변)
+- [x] conflict_reviews INSERT에 열 이름 명시
+- [x] shadow 10개 모듈을 evals/shadow/로 이동하고 tests·scripts 임포터 갱신
+- [x] 구조 계약 테스트(test_packaging.py) 추가: app에 shadow 부재, 지원 모듈 역수입 금지, evals.shadow 임포트, facade 표면
+- [x] README 구조 트리 갱신 (services 목록, evals/shadow, openspec 변경 목록)
+- [x] 전체 pytest(300 passed)·고정 평가(14/14)·ruff 통과 확인

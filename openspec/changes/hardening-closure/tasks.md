@@ -1,0 +1,10 @@
+- [x] 기본 provider에 redirect 차단·프록시 무시 opener 승격 (실패 폐쇄 UNAVAILABLE)
+- [x] urlopen 패치 테스트 6곳을 OpenerDirector.open 패치로 갱신
+- [x] 실제 루프백 소켓으로 redirect 차단·환경 프록시 무시 테스트 추가
+- [x] 티켓 싱크 allowed_hosts 파라미터화, 샌드박스 데모 testclient 제거
+- [x] uvicorn 루프백으로 샌드박스 데모 라우트 404·409 매핑 테스트 추가
+- [x] Dockerfile을 런타임 읽기 파일 4종으로 한정하고 빌드·엔드포인트 재검증 (healthy, ablation 표 3행, docs/evals에 런타임 파일만 존재)
+- [x] 완료된 세 변경을 openspec/specs 정식 베이스라인으로 승격·아카이브 (webm 안내 태스크 완료 처리 포함)
+- [x] 아카이브 무결성 테스트(test_openspec_archive.py) 추가
+- [x] README 구조 트리에 openspec/specs·archive 반영
+- [x] 전체 pytest(323 passed)·고정 평가(14/14)·ruff 통과 확인

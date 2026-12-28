@@ -19,7 +19,7 @@
 | **문제** | 승인 없는 실행, 근거 없는 계획, 실패 후 추적 불가를 한 흐름에서 막는 Agent 정책이 필요했다. |
 | **구현** | 결정론 검색 → evidence gate → 제한 JSON 계획 → 사람 승인 → 멱등 mock 실행 → hash chain 감사 타임라인. |
 | **선택형 LLM** | 요청 문장과 게이트 통과 공개 근거 전송 → JSON 제안 → 서버 인용문 확인 → `ACCEPTED` 또는 `HOLD`. 기본 OFF, 권한 없음. |
-| **검증** | 결정론적 고정 평가 **14/14**. 별도 조달청 정책 공지 요약 4건·고정 질문 7건의 오프라인 검색 점검은 필수 자료 검색 6/6건(top 3), 무관 자료 11건도 함께 검색됐습니다. 외부 자료의 요약과 정답 표시는 작성자 제작입니다. [독립 데이터 검색 평가](docs/external-retrieval-and-retention-2026-12-15.md)는 KLUE-MRC 20/20 hit@1(사람 작성 문항), FinDartBench 11/14 hit@1(LLM 생성·검증 문항)입니다. [원본 공시 PDF 평가](docs/financebench-original-pdf-evaluation-2026-12-15.md)는 4개 공시·26개 질문 중 근거 페이지 top 10 검색 3/26으로, 긴 영어 문서에서의 한계를 드러냈습니다. 어느 쪽도 Agent 답변·승인 정확도를 측정하지 않습니다. |
+| **검증** | 결정론적 고정 평가 **14/14**. 별도 조달청 정책 공지 요약 4건·고정 질문 7건의 오프라인 검색 점검은 필수 자료 검색 6/6건(top 3), 무관 자료 11건도 함께 검색됐습니다. 외부 자료의 요약과 정답 표시는 작성자 제작입니다. [독립 데이터 검색 평가](docs/external-retrieval-and-retention-2026-12-15.md)는 KLUE-MRC 20/20 hit@1(사람 작성 문항), FinDartBench 11/14 hit@1(LLM 생성·검증 문항)입니다. [원본 공시 PDF 평가](docs/financebench-original-pdf-evaluation-2026-12-15.md)는 4개 공시·26개 질문 중 근거 페이지 top 10 검색 3/26으로, 긴 영어 문서에서의 한계를 드러냈습니다. 이 미적중 23건의 **실패 유형 분류(어휘 처리 9·페이지 희석 0·어휘 불일치 14)와 개선 전후(3/26→5/26, 퇴행 2건으로 승급 기각)**는 [한 장 요약](docs/retrieval-failure-analysis-2026-12-28.md)에 정리했습니다. 어느 쪽도 Agent 답변·승인 정확도를 측정하지 않습니다. |
 | **실행** | `python -m uvicorn app.main:create_app --factory --reload` → `http://127.0.0.1:8000` |
 
 ## 기존 두 프로젝트와의 차이
@@ -96,7 +96,7 @@ python -m evals.run_evals
 
 | 검증 | 결과 | 산출물 |
 |---|---|---|
-| pytest | **279 passed / 경고 1개** | 2026-12-15 로컬 전체 회귀; 선택형 LLM은 가짜 provider와 로컬 모의 HTTP 서버로 검사 |
+| pytest | **323 passed / 경고 1개** | 2026-12-28 로컬 전체 회귀(runtime-hardening·service-modularity·runtime-surface-consistency·hardening-closure 변경 후 재검증); 선택형 LLM은 가짜 provider와 로컬 모의 HTTP 서버로 검사 |
 | 고정 평가 | **14/14** (dev 8, holdout 6) | `evals/results.json`, `evals/results.md`; 상충 판단은 자동 fixture이며 사람 검토 성능 평가가 아님 |
 | 브라우저 E2E | **PASS** (Playwright Chromium) | `docs/demo-approval-409.png`, `docs/demo-execution.png` |
 | 코퍼스 | 14문서 (공개 요약 10, 합성 fixture 4) | SHA-256 `9cecefc5…b16a9` |
@@ -179,15 +179,23 @@ DRAFT → RETRIEVING → EVIDENCE_INSUFFICIENT
 app/
   api/          FastAPI JSON routes + HTML pages
   domain/       상태 머신, GatePass, 레코드 모델
-  services/     corpus, retrieval, evidence_gate, planner, execution, workflow, audit
+  services/     corpus, retrieval, evidence_gate, planner, execution, audit,
+                workflow(권한 핵심 facade),
+                serialization, run_records, run_store, run_recovery (지원 계층)
   templates/    단일 흐름 데모 화면
   static/       vanilla JS/CSS (외부 CDN 없음)
 data/public_corpus/
   documents.json, SOURCES.md
 evals/
   cases.json, run_evals.py, results.json, results.md
+  shadow/       진단 전용 *_shadow 모듈 10종 (런타임 패키지 외부)
 tests/
-openspec/changes/build-evidence-gated-work-agent/
+openspec/
+  specs/         아카이브 승격된 정식 capability 스펙 8종
+  changes/       build-evidence-gated-work-agent/, local-llm-validation/,
+                 review-progress-ui/, hardening-closure/ (진행 중)
+  changes/archive/
+                 runtime-hardening/, service-modularity/, runtime-surface-consistency/
 Dockerfile, docker-compose.yml, render.yaml
 ```
 
@@ -223,8 +231,9 @@ docker compose up --build -d
 # 8000 포트 충돌 시: $env:EGWA_PORT="8010"; docker compose up -d
 ```
 
-- **검증 완료:** Docker 29.9.3에서 빌드·기동, `Up (healthy)`, non-root `uid=10001(appuser)`, `/health` 200(schema 1, WAL, 14문서), `/docs/verification` 200, 충분/부족/상충/승인 전 409/멱등 replay API 흐름 통과. 상세는 [`docs/verification.md`](docs/verification.md).
+- **검증 완료 (2026-12-28 재검증):** Docker 29.9.3에서 빌드·기동, `Up (healthy)`, non-root `uid=10001(appuser)`, `/health` 200(schema 1, 14문서), `/docs/verification` 200(현재 수치), `/api/evaluation-report` 200(회귀 결과 포함), 충분 근거 생성·승인 전 실행 409 흐름 통과. 상세는 [`docs/verification.md`](docs/verification.md).
 - 컨테이너는 non-root UID, `HEALTHCHECK`, `--factory` 실행을 사용한다.
+- 이미지는 app 패키지를 site-packages에 **한 번만** 설치한다(소스 복사본 없음). 저장소 상대 리소스(data·docs·evals)는 `EGWA_REPO_ROOT=/app`으로 해석하며, 로컬 소스 실행은 기본 폴백(저장소 루트), Render는 `render.yaml`의 `EGWA_REPO_ROOT="$PWD"` 명시로 같은 규칙을 따른다.
 - Compose에는 **영속 volume을 두지 않았다**. 데모 이력이 영속 운영 DB라고 오해되지 않게 하기 위함이다.
 - Render Free 배포는 `render.yaml`을 참고한다. `EGWA_DB_PATH=/tmp/evidence_gated.db`이며 데이터는 재배포·재시작 시 소실될 수 있다.
 
@@ -235,6 +244,7 @@ docker compose up --build -d
 - [소스 맵과 라이선스 확인](docs/source-map.md)
 - [한국어 검색 설계와 ablation](docs/retrieval.md)
 - [검증 기록 (pytest·평가·Docker)](docs/verification.md)
+- [인수 기록 — 2026-12-28 경화 시리즈](docs/handover-2026-12-28.md)
 - [고정 평가 결과](evals/results.md)
 - [OpenSpec change](openspec/changes/build-evidence-gated-work-agent/proposal.md)
 
@@ -250,7 +260,7 @@ docker compose up --build -d
 | 관측성 | seq 연속 감사, hash chain, 거부 요청 감사, `/health` |
 | 오류 처리 | 멱등 재실행, 자동 1회 재시도, terminal 실패, stale run reconcile |
 | 제품/UX | 2분 단일 흐름, 차단 사유·409 JSON 노출, 접근성 라벨·CSP |
-| 검증 문화 | 2026-12-07 로컬 작업본 269 tests, 14 고정 평가; 실행 환경과 검증 범위는 상단 참고 |
+| 검증 문화 | 2026-12-28 로컬 작업본 323 tests, 14 고정 평가; 실행 환경과 검증 범위는 상단 참고 |
 
 ## 라이선스
 

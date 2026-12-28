@@ -1,6 +1,7 @@
 ﻿# 검증 기록
 
-> 실행일: 2026-11-17  
+> 실행일: 2026-12-28 (runtime-hardening·service-modularity·runtime-surface-consistency·hardening-closure 변경 후 전체 재검증)  
+> 최초 작성: 2026-11-17  
 > 환경: Windows, Python 3.12.10, Docker 29.9.3 (Desktop Linux engine)  
 > 테스트/평가는 네트워크·API 키 없이 실행된다. Playwright 브라우저 설치와 Docker 이미지 빌드는 최초 1회 네트워크를 사용했다.
 
@@ -11,29 +12,37 @@ python -m pytest -o addopts="" -p no:cacheprovider
 ```
 
 ```text
-156 passed (약 8초)
+323 passed (약 38초)
 ```
 
-구성:
+구성 (주요 파일; 전체 목록은 `python -m pytest --collect-only -q`로 확인한다):
 
 | 파일 | 테스트 수 | 성격 |
 |---|---:|---|
-| `test_api_flows.py` | 33 | EG-01~14 + 409/보안/멱등/변조 |
+| `test_api_flows.py` | 35 | EG-01~14 + 409/보안/멱등/변조/손상 계획 차단 |
 | `test_gate.py` | 22 | 점수/URL/발췌/유효기간/상충/중복 |
 | `test_corpus.py` | 15 | 출처 등급/URL/발췌/정책 메타 |
-| `test_retrieval.py` | 10 | 조사 제거/점수/도달성/도메인 외 |
+| `test_retrieval.py` | 11 | 조사 제거/점수/도달성/도메인 외 |
 | `test_database.py` | 9 | schema/trigger/hash chain/rollback/reconcile |
 | `test_planner.py` | 10 | GatePass/구조/hash/NFC/max_attempts |
 | `test_ui.py` | 10 | 고지/프리셋/XSS/라벨/threshold |
-| `test_docs.py` | 9 | README/해시/문서/비밀정보 |
+| `test_docs.py` | 11 | README/해시/문서 수치 일관성/비밀정보 |
 | `test_executor.py` | 7 | mock allowlist/실패 모드 |
 | `test_health.py` | 7 | 200/503/schema/헤더/OpenAPI |
 | `test_state_machine.py` | 5 | 명시적 전이 행렬 |
-| `test_limits.py` | 4 | 413/429/chunked/XFF |
+| `test_limits.py` | 5 | 413/429/chunked/XFF rightmost/회수 스윕 |
+| `test_llm_concurrency.py` | 11 | 동시 제안/claim 소유권/재시작 회수 |
 | `test_concurrency.py` | 4 | 동시 실행/승인/감사 seq |
-| `test_evals.py` | 4 | 14/14 및 결과 계약 |
+| `test_evals.py` | 5 | 14/14 및 결과 계약 |
 | `test_config.py` | 2 | 설정 hash/기본 임계값 |
 | `test_evaluation_report.py` | 5 | 평가 리포트 API·화면·손상 파일 안전 처리 |
+| `test_runtime_reconciliation.py` | 3 | 만료 LLM claim 회수/재시도/소유권 거부 |
+| `test_packaging.py` | 6 | 런타임 패키지 shadow 부재·역수입 금지·facade 표면·README 트리 |
+| `test_review_gating.py` | 8 | 승인 대기 외 상태의 검토 저장 409 거절 |
+| `test_paths.py` | 4 | EGWA_REPO_ROOT 오버라이드·소스 폴백·공백 처리 |
+| `test_llm_external_hardening.py` | 2 | 실소켓 redirect 차단·Authorization 미전달·환경 프록시 무시 |
+| `test_local_sandbox_routes.py` | 3 | uvicorn 루프백으로 샌드박스 데모 라우트 404·409 매핑 |
+| `test_openspec_archive.py` | 5 | 아카이브 승격 무결성·미완료 태스크 부재·정식 스펙 추적 |
 
 ## 2. 고정 평가
 
@@ -101,19 +110,18 @@ docker compose up --build -d
 
 | 항목 | 결과 |
 |---|---|
-| 빌드 | 성공 (`python:3.12-slim`, pip install) |
+| 빌드 | 성공 (`python:3.12-slim`, pip install — app 패키지를 site-packages에 **한 번만** 설치, 이미지에 소스 복사본 없음) |
+| 패키지 위치 | `import app` → `/usr/local/lib/python3.12/site-packages/app` (단일 설치 확인) |
 | 컨테이너 상태 | `Up ... (healthy)` |
 | 사용자 | `uid=10001(appuser)` (non-root) |
-| `/health` | HTTP 200, `schema_version=1`, `journal_mode=wal`, 14문서 |
-| `POST /api/runs` (충분) | 201, `PENDING_APPROVAL`, public valid 2 |
+| `/health` | HTTP 200, `schema_version=1`, 14문서 |
+| `POST /api/runs` (충분) | 201, `PENDING_APPROVAL`, plan 생성 |
 | 승인 전 실행 | 409 `E_STATE_CONFLICT` |
-| 승인 | 200 `APPROVED` |
-| mock 실행 | 200 `EXECUTED`, attempts 1 |
-| 같은 key 재요청 | 200 `replayed=true`, attempts 1 |
-| 부족 근거 | 201 `EVIDENCE_INSUFFICIENT`, plan null |
-| 상충 근거 | 201 `EVIDENCE_INSUFFICIENT`, category conflict |
+| `/docs/verification` | 200, 현재 pytest 수치 포함 (`EGWA_REPO_ROOT=/app` 해석) |
+| `/api/evaluation-report` | 200, `report_available=true` (체크인 고정 회귀 결과 포함) |
 | `/` `/static/app.js` `/static/styles.css` | 200 |
-| `/docs/verification` | 200 |
+
+> 2026-12-28 재검증: `EGWA_PORT=8010`로 빌드·기동했다. 이미지에서 `/evaluation`이 results_missing으로 퇴화하던 문제를 제거했고, 런타임이 읽는 파일(코퍼스·verification.md·retrieval-ablation.md·results.json)만 싣도록 슬리밍했다(연구 로그·데모 영상 제외).
 
 > 호스트 8000 포트가 다른 로컬 서비스와 충돌해 `EGWA_PORT=8010`으로 검증했다. `docker-compose.yml`은 기본 8000이며 `EGWA_PORT`로 덮어쓸 수 있다.
 

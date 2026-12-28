@@ -1,18 +1,16 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.templating import Jinja2Templates
 
 from app.errors import AppError
+from app.paths import repo_root
 from app.services.evaluation_report import build_evaluation_report
 from app.services.llm_proposal import local_endpoint_valid
 from app.version import APP_NAME, APP_VERSION, DEMO_NOTICE, HONEST_FRAMING
 
 router = APIRouter(tags=["pages"])
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def _templates(request: Request) -> Jinja2Templates:
@@ -75,7 +73,7 @@ def run_page(run_id: str, request: Request):
 
 @router.get("/docs/verification", response_class=PlainTextResponse)
 def verification_doc():
-    path = ROOT / "docs" / "verification.md"
+    path = repo_root() / "docs" / "verification.md"
     return PlainTextResponse(path.read_text(encoding="utf-8"))
 
 

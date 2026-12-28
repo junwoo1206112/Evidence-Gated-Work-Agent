@@ -1,4 +1,4 @@
-from app.services.sentence_candidate_shadow import select
+from evals.shadow.sentence_candidate_shadow import select
 
 
 def test_offsets_preserve_original_sentence_and_decimal():

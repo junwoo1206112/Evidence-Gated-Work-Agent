@@ -7,6 +7,14 @@ from dataclasses import dataclass
 from app.services.corpus import Corpus, CorpusDocument
 from app.textutil import korean_bigrams, normalize_text, words
 
+# Frozen English function-word list for the opt-in English lexical mode
+# (registered 2026-12-28 in docs/retrieval-failure-preregistration-2026-12-28.md;
+# identical to scripts/analyze_financebench_misses.py so the candidate matches
+# the preregistered oracle rules). The default Korean-only path never uses it.
+ENGLISH_STOPWORDS = frozenset(
+    ["a", "an", "the", "and", "or", "but", "if", "then", "than", "that", "this", "these", "those", "of", "to", "in", "on", "at", "by", "for", "with", "without", "from", "into", "over", "under", "is", "are", "was", "were", "be", "been", "being", "do", "does", "did", "doing", "have", "has", "had", "having", "will", "would", "shall", "should", "can", "could", "may", "might", "must", "it", "its", "as", "not", "no", "nor", "so", "such", "only", "own", "same", "too", "very", "just", "also", "more", "most", "other", "some", "any", "each", "few", "both", "all", "what", "which", "who", "whom", "whose", "when", "where", "why", "how", "there", "here", "i", "we", "you", "he", "she", "they", "them", "his", "her", "our", "your", "their", "me", "us", "s", "t", "d", "ll", "re", "ve", "m"]
+)
+
 # Grammatical particles and request-only verbs. Content words such as "계약",
 # "보증금", "이행" are deliberately kept so the coverage score cannot be
 # inflated by removing too much of the query.
@@ -120,8 +128,11 @@ class Retriever:
     - score: 0.85 * coverage + 0.15 * bm25_signal
     """
 
-    def __init__(self, corpus: Corpus) -> None:
+    def __init__(self, corpus: Corpus, *, english_lexical: bool = False) -> None:
         self.corpus = corpus
+        # Opt-in English word-level lexical handling (preregistered 2026-12-28).
+        # Default False keeps the production Korean-only scoring path bit-identical.
+        self._english_lexical = english_lexical
         self._docs: list[CorpusDocument] = list(corpus.documents)
         self._texts = [normalize_text(f"{doc.title} {doc.section} {doc.content}") for doc in self._docs]
         self._tokens = [self._tokenize_for_index(text) for text in self._texts]
@@ -132,6 +143,7 @@ class Retriever:
             token for tokens in self._tokens for token in set(tokens)
         )
         self._doc_token_sets = [set(tokens) for tokens in self._tokens]
+        self._doc_word_sets = [set(words(text)) for text in self._texts] if english_lexical else None
 
     @staticmethod
     def _tokenize_for_index(text: str) -> list[str]:
@@ -144,9 +156,13 @@ class Retriever:
         return tokens
 
     @staticmethod
-    def query_terms(query: str) -> list[str]:
+    def query_terms(query: str, *, english_lexical: bool = False) -> list[str]:
         terms: list[str] = []
         for token in words(query):
+            # Preregistered English rules: drop function words and short tokens;
+            # content words are matched on word boundaries (see _matches).
+            if english_lexical and token.isascii() and (len(token) < 3 or token in ENGLISH_STOPWORDS):
+                continue
             if len(token) < 2:
                 continue
             token = strip_particle(token)
@@ -157,6 +173,11 @@ class Retriever:
         return terms
 
     def _matches(self, term: str, doc_index: int) -> bool:
+        if self._english_lexical and term.isascii() and self._doc_word_sets is not None:
+            # English terms match whole words only (no substring matching), so a
+            # query word cannot be "matched" by an unrelated longer word that
+            # merely contains it as a substring.
+            return term in self._doc_word_sets[doc_index]
         text = self._texts[doc_index]
         if term in text:
             return True
@@ -187,7 +208,7 @@ class Retriever:
         return score
 
     def search(self, query: str, top_k: int = 5) -> list[RetrievalHit]:
-        terms = self.query_terms(query)
+        terms = self.query_terms(query, english_lexical=self._english_lexical)
         if not terms:
             return []
 

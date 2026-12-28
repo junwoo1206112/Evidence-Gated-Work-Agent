@@ -131,7 +131,9 @@ def test_rejects_non_loopback_endpoint():
 
 
 def test_sink_creates_one_ticket_per_key():
-    client = TestClient(create_app())
+    # TestClient's synthetic host must be injected explicitly; the shipped
+    # allowlist contains loopback only.
+    client = TestClient(create_app(allowed_hosts={"testclient"}))
     body = {
         "source_run_id": "run-12345678", "approved_plan_hash": "a" * 64,
         "model": "qwen2.5:3b", "title": "[합성] 테스트", "claims": [{"claim": "test"}],

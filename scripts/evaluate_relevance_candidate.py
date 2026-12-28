@@ -8,8 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.services.corpus import Corpus, CorpusDocument
-from app.services.relevance_candidate_shadow import VERSION, select
 from app.services.retrieval import Retriever
+from evals.shadow.relevance_candidate_shadow import VERSION, select
 
 
 def evaluate() -> list[dict]:
