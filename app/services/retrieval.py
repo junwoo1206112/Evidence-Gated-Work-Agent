@@ -12,11 +12,7 @@ from app.textutil import korean_bigrams, normalize_text, words
 # identical to scripts/analyze_financebench_misses.py so the candidate matches
 # the preregistered oracle rules). The default Korean-only path never uses it.
 ENGLISH_STOPWORDS = frozenset(
-    "a an the and or but if then than that this these those of to in on at by for with without from into over under "
-    "is are was were be been being do does did doing have has had having will would shall should can could may might "
-    "must it its as not no nor so such only own same too very just also more most other some any each few both all "
-    "what which who whom whose when where why how there here i we you he she they them his her our your their me us "
-    "s t d ll re ve m".split()
+    ["a", "an", "the", "and", "or", "but", "if", "then", "than", "that", "this", "these", "those", "of", "to", "in", "on", "at", "by", "for", "with", "without", "from", "into", "over", "under", "is", "are", "was", "were", "be", "been", "being", "do", "does", "did", "doing", "have", "has", "had", "having", "will", "would", "shall", "should", "can", "could", "may", "might", "must", "it", "its", "as", "not", "no", "nor", "so", "such", "only", "own", "same", "too", "very", "just", "also", "more", "most", "other", "some", "any", "each", "few", "both", "all", "what", "which", "who", "whom", "whose", "when", "where", "why", "how", "there", "here", "i", "we", "you", "he", "she", "they", "them", "his", "her", "our", "your", "their", "me", "us", "s", "t", "d", "ll", "re", "ve", "m"]
 )
 
 # Grammatical particles and request-only verbs. Content words such as "계약",
@@ -163,11 +159,10 @@ class Retriever:
     def query_terms(query: str, *, english_lexical: bool = False) -> list[str]:
         terms: list[str] = []
         for token in words(query):
-            if english_lexical and token.isascii():
-                # Preregistered English rules: drop function words and short tokens;
-                # content words are matched on word boundaries (see _matches).
-                if len(token) < 3 or token in ENGLISH_STOPWORDS:
-                    continue
+            # Preregistered English rules: drop function words and short tokens;
+            # content words are matched on word boundaries (see _matches).
+            if english_lexical and token.isascii() and (len(token) < 3 or token in ENGLISH_STOPWORDS):
+                continue
             if len(token) < 2:
                 continue
             token = strip_particle(token)

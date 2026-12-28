@@ -31,15 +31,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.evaluate_financebench_original_pdf import MANIFEST, PRIVATE_CACHE, evaluate, fetch_verified  # noqa: E402
+from scripts.evaluate_financebench_original_pdf import (
+    MANIFEST,
+    PRIVATE_CACHE,
+    evaluate,
+    fetch_verified,
+)
 
 # Frozen English function-word list (locked 2026-12-28). Content words are kept.
 ENGLISH_STOPWORDS = frozenset(
-    "a an the and or but if then than that this these those of to in on at by for with without from into over under "
-    "is are was were be been being do does did doing have has had having will would shall should can could may might "
-    "must it its as not no nor so such only own same too very just also more most other some any each few both all "
-    "what which who whom whose when where why how there here i we you he she they them his her our your their me us "
-    "s t d ll re ve m".split()
+    ["a", "an", "the", "and", "or", "but", "if", "then", "than", "that", "this", "these", "those", "of", "to", "in", "on", "at", "by", "for", "with", "without", "from", "into", "over", "under", "is", "are", "was", "were", "be", "been", "being", "do", "does", "did", "doing", "have", "has", "had", "having", "will", "would", "shall", "should", "can", "could", "may", "might", "must", "it", "its", "as", "not", "no", "nor", "so", "such", "only", "own", "same", "too", "very", "just", "also", "more", "most", "other", "some", "any", "each", "few", "both", "all", "what", "which", "who", "whom", "whose", "when", "where", "why", "how", "there", "here", "i", "we", "you", "he", "she", "they", "them", "his", "her", "our", "your", "their", "me", "us", "s", "t", "d", "ll", "re", "ve", "m"]
 )
 
 _WORD = re.compile(r"[a-z0-9]+")
@@ -119,7 +120,7 @@ def classify() -> dict:
         for row in (json.loads(line) for line in raw.splitlines() if line)
     }
 
-    from pypdf import PdfReader  # noqa: PLC0415
+    from pypdf import PdfReader
 
     pages: dict[str, list[str]] = {}
     for source in manifest["documents"]:
