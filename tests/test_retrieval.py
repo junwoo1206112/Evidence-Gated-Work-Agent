@@ -2,8 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from app.services.corpus import load_corpus
-from app.services.retrieval import Retriever, korean_bigrams, strip_particle
+from app.services.corpus import Corpus, CorpusDocument, load_corpus
+from app.services.retrieval import (
+    Retriever,
+    english_morph_forms,
+    korean_bigrams,
+    strip_particle,
+)
 from tests.conftest import (
     CONFLICT_REQUEST,
     CORPUS_PATH,
@@ -110,3 +115,34 @@ def test_query_without_content_terms_returns_empty(retriever) -> None:
 def test_matched_terms_are_reported_for_explainability(retriever) -> None:
     hits = retriever.search(SUFFICIENT_REQUEST, top_k=1)
     assert hits[0].matched_terms
+
+
+def test_english_morphology_is_explicit_opt_in_and_preserves_default(corpus) -> None:
+    with pytest.raises(ValueError, match="requires English lexical mode"):
+        Retriever(corpus, english_morphology=True)
+    query = SUFFICIENT_REQUEST
+    before = Retriever(corpus).search(query)
+    after = Retriever(corpus, english_lexical=False, english_morphology=False).search(query)
+    assert before == after
+
+
+def test_english_morphology_only_folds_lowercase_words() -> None:
+    entries = (
+        ("plain", "companies operate services"),
+        ("proper", "Companies Operate Services"),
+        ("acronym", "API200 profits"),
+    )
+    docs = tuple(
+        CorpusDocument(name, "", "", "https://example.com", "public_summary", "", content,
+                       None, None, None, None, None, "test", "source_chunk")
+        for name, content in entries
+    )
+    corpus = Corpus("test", "test", docs, {doc.document_id: doc for doc in docs})
+    baseline = Retriever(corpus, english_lexical=True)
+    candidate = Retriever(corpus, english_lexical=True, english_morphology=True)
+    assert baseline.search("company operating service") == []
+    assert ids(candidate.search("company operating service")) == ["plain"]
+    assert candidate.search("Company Operating Service") == []
+    assert candidate.search("API201") == []
+    assert english_morph_forms("2026s") == frozenset({"2026s"})
+    assert english_morph_forms("NASA") == frozenset({"NASA"})
