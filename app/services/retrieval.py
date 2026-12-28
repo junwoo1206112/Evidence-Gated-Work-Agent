@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import re
 from collections import Counter
 from dataclasses import dataclass
 
@@ -14,6 +15,28 @@ from app.textutil import korean_bigrams, normalize_text, words
 ENGLISH_STOPWORDS = frozenset(
     ["a", "an", "the", "and", "or", "but", "if", "then", "than", "that", "this", "these", "those", "of", "to", "in", "on", "at", "by", "for", "with", "without", "from", "into", "over", "under", "is", "are", "was", "were", "be", "been", "being", "do", "does", "did", "doing", "have", "has", "had", "having", "will", "would", "shall", "should", "can", "could", "may", "might", "must", "it", "its", "as", "not", "no", "nor", "so", "such", "only", "own", "same", "too", "very", "just", "also", "more", "most", "other", "some", "any", "each", "few", "both", "all", "what", "which", "who", "whom", "whose", "when", "where", "why", "how", "there", "here", "i", "we", "you", "he", "she", "they", "them", "his", "her", "our", "your", "their", "me", "us", "s", "t", "d", "ll", "re", "ve", "m"]
 )
+
+_LOWER_ENGLISH_WORD = re.compile(r"(?<![A-Za-z0-9])[a-z]{5,}(?![A-Za-z0-9])")
+
+
+def english_morph_forms(token: str) -> frozenset[str]:
+    """Small, deliberately incomplete English inflection set for an opt-in trial."""
+    if not re.fullmatch(r"[a-z]{5,}", token):
+        return frozenset((token,))
+    forms = {token}
+    if token.endswith("ies") and len(token) >= 6:
+        forms.add(token[:-3] + "y")
+    elif token.endswith("ing") and len(token) >= 7:
+        stem = token[:-3]
+        forms.update((stem, stem + "e"))
+    elif token.endswith("ed") and len(token) >= 6:
+        stem = token[:-2]
+        forms.update((stem, stem + "e"))
+    elif (token.endswith("es") and token[-3] in "sxz") or token.endswith(("ches", "shes")):
+        forms.add(token[:-2])
+    elif token.endswith("s") and not token.endswith(("ss", "us", "is")):
+        forms.add(token[:-1])
+    return frozenset(form for form in forms if len(form) >= 4)
 
 # Grammatical particles and request-only verbs. Content words such as "계약",
 # "보증금", "이행" are deliberately kept so the coverage score cannot be
@@ -128,11 +151,15 @@ class Retriever:
     - score: 0.85 * coverage + 0.15 * bm25_signal
     """
 
-    def __init__(self, corpus: Corpus, *, english_lexical: bool = False) -> None:
+    def __init__(self, corpus: Corpus, *, english_lexical: bool = False,
+                 english_morphology: bool = False) -> None:
+        if english_morphology and not english_lexical:
+            raise ValueError("English morphology requires English lexical mode")
         self.corpus = corpus
         # Opt-in English word-level lexical handling (preregistered 2026-12-28).
         # Default False keeps the production Korean-only scoring path bit-identical.
         self._english_lexical = english_lexical
+        self._english_morphology = english_morphology
         self._docs: list[CorpusDocument] = list(corpus.documents)
         self._texts = [normalize_text(f"{doc.title} {doc.section} {doc.content}") for doc in self._docs]
         self._tokens = [self._tokenize_for_index(text) for text in self._texts]
@@ -144,6 +171,11 @@ class Retriever:
         )
         self._doc_token_sets = [set(tokens) for tokens in self._tokens]
         self._doc_word_sets = [set(words(text)) for text in self._texts] if english_lexical else None
+        self._doc_morph_sets = (
+            [set().union(*(english_morph_forms(word) for word in _LOWER_ENGLISH_WORD.findall(text)))
+             for text in self._texts]
+            if english_morphology else None
+        )
 
     @staticmethod
     def _tokenize_for_index(text: str) -> list[str]:
@@ -172,12 +204,17 @@ class Retriever:
                 terms.append(token)
         return terms
 
-    def _matches(self, term: str, doc_index: int) -> bool:
+    def _matches(self, term: str, doc_index: int, *, morph_allowed: bool = False) -> bool:
         if self._english_lexical and term.isascii() and self._doc_word_sets is not None:
             # English terms match whole words only (no substring matching), so a
             # query word cannot be "matched" by an unrelated longer word that
             # merely contains it as a substring.
-            return term in self._doc_word_sets[doc_index]
+            if term in self._doc_word_sets[doc_index]:
+                return True
+            return bool(
+                morph_allowed and self._doc_morph_sets is not None
+                and english_morph_forms(term) & self._doc_morph_sets[doc_index]
+            )
         text = self._texts[doc_index]
         if term in text:
             return True
@@ -211,12 +248,16 @@ class Retriever:
         terms = self.query_terms(query, english_lexical=self._english_lexical)
         if not terms:
             return []
+        foldable_terms = (
+            set(_LOWER_ENGLISH_WORD.findall(query)) if self._english_morphology else set()
+        )
 
         # A query's term/document matches and IDF values do not change while
         # scoring its documents. Computing them once also keeps large,
         # page-level evaluation corpora practical without changing the score.
         matches_by_term = {
-            term: tuple(self._matches(term, index) for index in range(len(self._docs)))
+            term: tuple(self._matches(term, index, morph_allowed=term in foldable_terms)
+                        for index in range(len(self._docs)))
             for term in terms
         }
         total = max(len(self._docs), 1)

@@ -53,7 +53,8 @@ def fetch_verified(url: str, expected_sha: str, destination: Path, offline: bool
 
 
 def evaluate(manifest_path: Path = MANIFEST, cache: Path = PRIVATE_CACHE,
-             offline: bool = False, english_lexical: bool = False) -> dict:
+             offline: bool = False, english_lexical: bool = False,
+             english_morphology: bool = False) -> dict:
     manifest_bytes = manifest_path.read_bytes()
     manifest = json.loads(manifest_bytes)
     commit = manifest["source_commit"]
@@ -103,7 +104,8 @@ def evaluate(manifest_path: Path = MANIFEST, cache: Path = PRIVATE_CACHE,
 
     corpus = Corpus("financebench-original-pdf-v1", sha256(manifest_bytes), tuple(documents),
                     {doc.document_id: doc for doc in documents})
-    retriever = Retriever(corpus, english_lexical=english_lexical)
+    retriever = Retriever(corpus, english_lexical=english_lexical,
+                          english_morphology=english_morphology)
     results = []
     for item in cases:
         row = by_id[item["financebench_id"]]
@@ -131,6 +133,7 @@ def evaluate(manifest_path: Path = MANIFEST, cache: Path = PRIVATE_CACHE,
         "benchmark": manifest["benchmark"], "source_commit": commit,
         "manifest_sha256": sha256(manifest_bytes),
         "english_lexical": english_lexical,
+        "english_morphology": english_morphology,
         "scope": "original PDF page retrieval across four 2022 10-Ks; pre-existing human annotations; not newly blinded for this repo; no answer, composite-coverage or Agent approval evaluation",
         "documents": len(pages_by_doc), "indexed_pages": len(documents), "questions": len(results),
         "source_extraction": extraction,
@@ -148,6 +151,9 @@ if __name__ == "__main__":
     parser.add_argument("--offline", action="store_true")
     parser.add_argument("--english-lexical", action="store_true",
                         help="opt-in preregistered English word-level lexical candidate (default off = production behavior)")
+    parser.add_argument("--english-morphology", action="store_true",
+                        help="opt-in English inflection diagnostic; requires --english-lexical")
     args = parser.parse_args()
     print(json.dumps(evaluate(cache=args.cache, offline=args.offline,
-                              english_lexical=args.english_lexical), ensure_ascii=False, indent=2))
+                              english_lexical=args.english_lexical,
+                              english_morphology=args.english_morphology), ensure_ascii=False, indent=2))
