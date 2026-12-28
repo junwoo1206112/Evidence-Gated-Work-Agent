@@ -1,0 +1,355 @@
+{
+  "registered": "2026-12-28-before-any-retrieval-change",
+  "scope": "failure taxonomy of the 23 English-PDF misses; retrieval only; not answer or approval accuracy",
+  "english_stopwords_sha256": "6ad6e2e496f0fceda632b9f4a932891f11fe7feb538251fdc4259a99c5a2d3bf",
+  "window_words": 200,
+  "window_stride": 100,
+  "misses": 23,
+  "counts": {
+    "T3-vocabulary-mismatch": 14,
+    "T1-tokenizer": 9
+  },
+  "prediction": "an English word-level lexical candidate (stopwords + word-boundary matching) should recover T1 cases only at page granularity; T2 requires sub-page chunking (separate experiment); T3 is out of lexical reach",
+  "cases": [
+    {
+      "financebench_id": "financebench_id_00222",
+      "doc_name": "AMD_2022_10K",
+      "gold_pages": [
+        55
+      ],
+      "question_content_words": 17,
+      "plain_english_gold_page_ranks_in_doc": [
+        -1
+      ],
+      "plain_english_gold_window_ranks_in_doc": -1,
+      "question_terms_on_gold_page": 0.0,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_01198",
+      "doc_name": "AMD_2022_10K",
+      "gold_pages": [
+        42
+      ],
+      "question_content_words": 5,
+      "plain_english_gold_page_ranks_in_doc": [
+        12
+      ],
+      "plain_english_gold_window_ranks_in_doc": 22,
+      "question_terms_on_gold_page": 0.4,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_00917",
+      "doc_name": "AMD_2022_10K",
+      "gold_pages": [
+        42
+      ],
+      "question_content_words": 15,
+      "plain_english_gold_page_ranks_in_doc": [
+        4
+      ],
+      "plain_english_gold_window_ranks_in_doc": 3,
+      "question_terms_on_gold_page": 0.333,
+      "failure_type": "T1-tokenizer"
+    },
+    {
+      "financebench_id": "financebench_id_01279",
+      "doc_name": "AMD_2022_10K",
+      "gold_pages": [
+        57
+      ],
+      "question_content_words": 12,
+      "plain_english_gold_page_ranks_in_doc": [
+        6
+      ],
+      "plain_english_gold_window_ranks_in_doc": 5,
+      "question_terms_on_gold_page": 0.333,
+      "failure_type": "T1-tokenizer"
+    },
+    {
+      "financebench_id": "financebench_id_00563",
+      "doc_name": "AMD_2022_10K",
+      "gold_pages": [
+        47
+      ],
+      "question_content_words": 10,
+      "plain_english_gold_page_ranks_in_doc": [
+        1
+      ],
+      "plain_english_gold_window_ranks_in_doc": 2,
+      "question_terms_on_gold_page": 0.5,
+      "failure_type": "T1-tokenizer"
+    },
+    {
+      "financebench_id": "financebench_id_00757",
+      "doc_name": "AMD_2022_10K",
+      "gold_pages": [
+        11
+      ],
+      "question_content_words": 5,
+      "plain_english_gold_page_ranks_in_doc": [
+        46
+      ],
+      "plain_english_gold_window_ranks_in_doc": 65,
+      "question_terms_on_gold_page": 0.2,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_00476",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "gold_pages": [
+        0
+      ],
+      "question_content_words": 11,
+      "plain_english_gold_page_ranks_in_doc": [
+        1
+      ],
+      "plain_english_gold_window_ranks_in_doc": 1,
+      "question_terms_on_gold_page": 0.727,
+      "failure_type": "T1-tokenizer"
+    },
+    {
+      "financebench_id": "financebench_id_01028",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "gold_pages": [
+        154
+      ],
+      "question_content_words": 6,
+      "plain_english_gold_page_ranks_in_doc": [
+        169
+      ],
+      "plain_english_gold_window_ranks_in_doc": 346,
+      "question_terms_on_gold_page": 0.167,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_00723",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "gold_pages": [
+        95
+      ],
+      "question_content_words": 14,
+      "plain_english_gold_page_ranks_in_doc": [
+        180
+      ],
+      "plain_english_gold_window_ranks_in_doc": 373,
+      "question_terms_on_gold_page": 0.071,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_00720",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "gold_pages": [
+        95
+      ],
+      "question_content_words": 16,
+      "plain_english_gold_page_ranks_in_doc": [
+        -1
+      ],
+      "plain_english_gold_window_ranks_in_doc": -1,
+      "question_terms_on_gold_page": 0.0,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_01351",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "gold_pages": [
+        43
+      ],
+      "question_content_words": 10,
+      "plain_english_gold_page_ranks_in_doc": [
+        27
+      ],
+      "plain_english_gold_window_ranks_in_doc": 30,
+      "question_terms_on_gold_page": 0.3,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_01964",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "gold_pages": [
+        97
+      ],
+      "question_content_words": 7,
+      "plain_english_gold_page_ranks_in_doc": [
+        114
+      ],
+      "plain_english_gold_window_ranks_in_doc": 205,
+      "question_terms_on_gold_page": 0.286,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_01981",
+      "doc_name": "AMERICANEXPRESS_2022_10K",
+      "gold_pages": [
+        44
+      ],
+      "question_content_words": 8,
+      "plain_english_gold_page_ranks_in_doc": [
+        22
+      ],
+      "plain_english_gold_window_ranks_in_doc": 36,
+      "question_terms_on_gold_page": 0.5,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_00517",
+      "doc_name": "BOEING_2022_10K",
+      "gold_pages": [
+        61
+      ],
+      "question_content_words": 8,
+      "plain_english_gold_page_ranks_in_doc": [
+        49
+      ],
+      "plain_english_gold_window_ranks_in_doc": 65,
+      "question_terms_on_gold_page": 0.25,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_01091",
+      "doc_name": "BOEING_2022_10K",
+      "gold_pages": [
+        112
+      ],
+      "question_content_words": 8,
+      "plain_english_gold_page_ranks_in_doc": [
+        38
+      ],
+      "plain_english_gold_window_ranks_in_doc": 62,
+      "question_terms_on_gold_page": 0.125,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_00678",
+      "doc_name": "BOEING_2022_10K",
+      "gold_pages": [
+        54
+      ],
+      "question_content_words": 14,
+      "plain_english_gold_page_ranks_in_doc": [
+        47
+      ],
+      "plain_english_gold_window_ranks_in_doc": 73,
+      "question_terms_on_gold_page": 0.143,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_01290",
+      "doc_name": "BOEING_2022_10K",
+      "gold_pages": [
+        7,
+        9,
+        13
+      ],
+      "question_content_words": 4,
+      "plain_english_gold_page_ranks_in_doc": [
+        22,
+        7,
+        -1
+      ],
+      "plain_english_gold_window_ranks_in_doc": 14,
+      "question_terms_on_gold_page": 0.5,
+      "failure_type": "T1-tokenizer"
+    },
+    {
+      "financebench_id": "financebench_id_00585",
+      "doc_name": "BOEING_2022_10K",
+      "gold_pages": [
+        54
+      ],
+      "question_content_words": 7,
+      "plain_english_gold_page_ranks_in_doc": [
+        21
+      ],
+      "plain_english_gold_window_ranks_in_doc": 31,
+      "question_terms_on_gold_page": 0.286,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_01009",
+      "doc_name": "PEPSICO_2022_10K",
+      "gold_pages": [
+        3,
+        4
+      ],
+      "question_content_words": 5,
+      "plain_english_gold_page_ranks_in_doc": [
+        57,
+        4
+      ],
+      "plain_english_gold_window_ranks_in_doc": 8,
+      "question_terms_on_gold_page": 0.4,
+      "failure_type": "T1-tokenizer"
+    },
+    {
+      "financebench_id": "financebench_id_00735",
+      "doc_name": "PEPSICO_2022_10K",
+      "gold_pages": [
+        25
+      ],
+      "question_content_words": 9,
+      "plain_english_gold_page_ranks_in_doc": [
+        77
+      ],
+      "plain_english_gold_window_ranks_in_doc": 138,
+      "question_terms_on_gold_page": 0.111,
+      "failure_type": "T3-vocabulary-mismatch"
+    },
+    {
+      "financebench_id": "financebench_id_01328",
+      "doc_name": "PEPSICO_2022_10K",
+      "gold_pages": [
+        77
+      ],
+      "question_content_words": 14,
+      "plain_english_gold_page_ranks_in_doc": [
+        2
+      ],
+      "plain_english_gold_window_ranks_in_doc": 3,
+      "question_terms_on_gold_page": 0.429,
+      "failure_type": "T1-tokenizer"
+    },
+    {
+      "financebench_id": "financebench_id_03620",
+      "doc_name": "PEPSICO_2022_10K",
+      "gold_pages": [
+        61,
+        63
+      ],
+      "question_content_words": 35,
+      "plain_english_gold_page_ranks_in_doc": [
+        18,
+        1
+      ],
+      "plain_english_gold_window_ranks_in_doc": 1,
+      "question_terms_on_gold_page": 0.429,
+      "failure_type": "T1-tokenizer"
+    },
+    {
+      "financebench_id": "financebench_id_04481",
+      "doc_name": "PEPSICO_2022_10K",
+      "gold_pages": [
+        61,
+        63
+      ],
+      "question_content_words": 25,
+      "plain_english_gold_page_ranks_in_doc": [
+        29,
+        8
+      ],
+      "plain_english_gold_window_ranks_in_doc": 10,
+      "question_terms_on_gold_page": 0.36,
+      "failure_type": "T1-tokenizer"
+    }
+  ],
+  "before": {
+    "source": "evals/financebench_original_pdf_results_v1.json (committed, not re-run)",
+    "any_gold_at_10": 3,
+    "any_gold_at_5": 2,
+    "any_gold_at_1": 2,
+    "all_gold_at_10": 3,
+    "questions": 26
+  }
+}
