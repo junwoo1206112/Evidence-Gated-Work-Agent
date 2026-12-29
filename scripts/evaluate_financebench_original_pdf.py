@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 
 from app.services.corpus import Corpus, CorpusDocument
 from app.services.retrieval import Retriever
+from app.services.retrieval_fusion import EnglishRankFusionRetriever
 
 MANIFEST = ROOT / "evals/financebench_original_pdf_manifest_v1.json"
 PRIVATE_CACHE = Path.home() / ".cache/evidence-gated-work-agent/financebench"
@@ -54,7 +55,9 @@ def fetch_verified(url: str, expected_sha: str, destination: Path, offline: bool
 
 def evaluate(manifest_path: Path = MANIFEST, cache: Path = PRIVATE_CACHE,
              offline: bool = False, english_lexical: bool = False,
-             english_morphology: bool = False) -> dict:
+             english_morphology: bool = False, rank_fusion: bool = False) -> dict:
+    if rank_fusion and (english_lexical or english_morphology):
+        raise ValueError("rank fusion is a separate candidate; do not combine flags")
     manifest_bytes = manifest_path.read_bytes()
     manifest = json.loads(manifest_bytes)
     commit = manifest["source_commit"]
@@ -104,8 +107,9 @@ def evaluate(manifest_path: Path = MANIFEST, cache: Path = PRIVATE_CACHE,
 
     corpus = Corpus("financebench-original-pdf-v1", sha256(manifest_bytes), tuple(documents),
                     {doc.document_id: doc for doc in documents})
-    retriever = Retriever(corpus, english_lexical=english_lexical,
-                          english_morphology=english_morphology)
+    retriever = (EnglishRankFusionRetriever(corpus) if rank_fusion else
+                 Retriever(corpus, english_lexical=english_lexical,
+                           english_morphology=english_morphology))
     results = []
     for item in cases:
         row = by_id[item["financebench_id"]]
@@ -134,6 +138,7 @@ def evaluate(manifest_path: Path = MANIFEST, cache: Path = PRIVATE_CACHE,
         "manifest_sha256": sha256(manifest_bytes),
         "english_lexical": english_lexical,
         "english_morphology": english_morphology,
+        "rank_fusion": rank_fusion,
         "scope": "original PDF page retrieval across four 2022 10-Ks; pre-existing human annotations; not newly blinded for this repo; no answer, composite-coverage or Agent approval evaluation",
         "documents": len(pages_by_doc), "indexed_pages": len(documents), "questions": len(results),
         "source_extraction": extraction,
@@ -153,7 +158,10 @@ if __name__ == "__main__":
                         help="opt-in preregistered English word-level lexical candidate (default off = production behavior)")
     parser.add_argument("--english-morphology", action="store_true",
                         help="opt-in English inflection diagnostic; requires --english-lexical")
+    parser.add_argument("--rank-fusion", action="store_true",
+                        help="research-only fixed 0.7/0.3 English rank-fusion candidate")
     args = parser.parse_args()
     print(json.dumps(evaluate(cache=args.cache, offline=args.offline,
                               english_lexical=args.english_lexical,
-                              english_morphology=args.english_morphology), ensure_ascii=False, indent=2))
+                              english_morphology=args.english_morphology,
+                              rank_fusion=args.rank_fusion), ensure_ascii=False, indent=2))
